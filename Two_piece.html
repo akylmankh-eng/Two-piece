@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ONE PIECE: PIXEL MORTAL ARENA (6 Бойцов)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #090305;
+            color: #fef2f2;
+            font-family: 'Russo One', sans-serif;
+            touch-action: none;
+        }
+        .font-pixel {
+            font-family: 'Press Start 2P', monospace;
+            letter-spacing: 0.04em;
+        }
+        .mk-title {
+            background: linear-gradient(180deg, #fef08a 0%, #f59e0b 45%, #dc2626 95%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 0 #450a0a) drop-shadow(0 0 18px rgba(220, 38, 38, 0.8));
+        }
+        .mk-panel {
+            background: linear-gradient(180deg, rgba(28, 7, 11, 0.94) 0%, rgba(12, 3, 5, 0.97) 100%);
+            border: 3px solid #991b1b;
+            box-shadow: inset 0 0 0 2px #450a0a, 0 0 25px rgba(0, 0, 0, 0.9);
+        }
+        .mk-card {
+            background: linear-gradient(180deg, #1f090d 0%, #0f0406 100%);
+            border: 2px solid #571822;
+            transition: transform 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+        }
+        .mk-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-1px);
+        }
+        .mk-card-p1 {
+            border-color: #ef4444 !important;
+            background: linear-gradient(180deg, #450a0a 0%, #1c0508 100%) !important;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.7), inset 0 0 6px rgba(250, 204, 21, 0.3);
+        }
+        .mk-card-p2 {
+            border-color: #f59e0b !important;
+            background: linear-gradient(180deg, #451a03 0%, #1c0a02 100%) !important;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.7), inset 0 0 6px rgba(250, 204, 21, 0.3);
+        }
+        .mk-btn-gold {
+            background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%);
+            border: 3px solid #facc15;
+            box-shadow: 0 4px 0 #450a0a, 0 0 24px rgba(239, 68, 68, 0.7);
+            transition: transform 0.1s ease, filter 0.1s ease;
+        }
+        .mk-btn-gold:hover {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+        }
+        .mk-btn-gold:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #450a0a;
+        }
+        .pixel-canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        .touch-pad {
+            background: rgba(24, 6, 10, 0.76);
+            border: 2px solid rgba(250, 204, 21, 0.5);
+            touch-action: manipulation;
+        }
+        .touch-pad:active {
+            background: rgba(220, 38, 38, 0.8);
+            border-color: #fef08a;
+            transform: scale(0.93);
+        }
+        @keyframes finishPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px #ef4444); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 28px #facc15); }
+        }
+        .finish-pulse {
+            animation: finishPulse 0.55s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ ЗВУКА И ПАУЗЫ -->
+    <div class="fixed top-2 right-2 z-50 flex items-center gap-1.5">
+        <button onclick="toggleHelpModal()" class="mk-card px-2.5 py-1.5 rounded text-[11px] sm:text-xs text-amber-300 cursor-pointer">
+            📜 Приёмы
+        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="mk-card px-2.5 py-1.5 rounded text-[11px] sm:text-xs text-red-100 cursor-pointer">
+            🔊
+        </button>
+        <button id="btn-pause" onclick="togglePause()" class="hidden mk-card px-2.5 py-1.5 rounded text-[11px] sm:text-xs text-amber-400 cursor-pointer">
+            ⏸
+        </button>
+    </div>
+
+    <!-- ЭКРАН ВЫБОРА БОЙЦОВ И НАСТРОЕК (MORTAL KOMBAT STYLE) -->
+    <div id="menu-screen" class="relative w-full h-full flex flex-col items-center justify-between p-2 sm:p-4 overflow-y-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-red-950 via-[#120407] to-black">
+        
+        <!-- Заголовок -->
+        <div class="text-center mt-6 sm:mt-1">
+            <div class="font-pixel text-[9px] sm:text-xs text-amber-400 tracking-widest mb-1">★ 16-BIT PIXEL EDITION • 6 БОЙЦОВ ★</div>
+            <h1 class="font-pixel text-base sm:text-2xl md:text-4xl mk-title leading-snug">
+                ONE PIECE: MORTAL ARENA
+            </h1>
+        </div>
+
+        <!-- Основная сетка выбора -->
+        <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 my-auto py-1">
+            
+            <!-- Игрок 1 -->
+            <div class="lg:col-span-3 mk-panel rounded-xl p-2.5 sm:p-3 flex flex-col items-center justify-between">
+                <div class="w-full flex justify-between items-center border-b border-red-900/80 pb-1.5 mb-1.5">
+                    <span class="px-2 py-0.5 bg-red-700 text-amber-200 text-[10px] font-bold rounded">ИГРОК 1</span>
+                    <span class="text-[10px] text-amber-300/80">WASD + F G R C T Q</span>
+                </div>
+                <canvas id="preview-p1" width="96" height="96" class="pixel-canvas w-20 h-20 sm:w-28 sm:h-28 bg-[#0b0305] border-2 border-red-800 rounded mb-1.5"></canvas>
+                <div id="p1-name-label" class="font-pixel text-[11px] sm:text-xs text-amber-300 mb-1 text-center">МОНКИ Д. ЛУФФИ</div>
+                <p id="p1-desc" class="text-[11px] text-red-100/85 text-center leading-tight min-h-[42px]">
+                    Резиновый человек. Пистолет [R], Базука [C] и Гир 4: Кинг-Конг Ган [T].
+                </p>
+            </div>
+
+            <!-- Центр: Ростер из 6 бойцов + Режим + Арена -->
+            <div class="lg:col-span-6 mk-panel rounded-xl p-2.5 sm:p-3 flex flex-col justify-between gap-2">
+                
+                <!-- Сетка 6 персонажей -->
+                <div>
+                    <div class="text-center text-[10px] uppercase tracking-wider text-amber-400 mb-1.5">Выберите бойцов (1P / 2P)</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                        <!-- Луффи -->
+                        <div class="mk-card p-1.5 rounded flex flex-col items-center">
+                            <span class="text-[11px] text-red-400 font-bold mb-1">👒 ЛУФФИ</span>
+                            <div class="flex gap-1 w-full">
+                                <button onclick="pickChar(1, 'luffy')" id="btn-p1-luffy" class="mk-card mk-card-p1 flex-1 py-1 text-[10px] font-bold text-white rounded cursor-pointer">1P</button>
+                                <button onclick="pickChar(2, 'luffy')" id="btn-p2-luffy" class="mk-card flex-1 py-1 text-[10px] font-bold text-amber-200 rounded cursor-pointer">2P</button>
+                            </div>
+                        </div>
+                        <!-- Зоро -->
+                        <div class="mk-card p-1.5 rounded flex flex-col items-center">
+                            <span class="text-[11px] text-emerald-400 font-bold mb-1">⚔️ ЗОРО</span>
+                            <div class="flex gap-1 w-full">
+                                <button onclick="pickChar(1, 'zoro')" id="btn-p1-zoro" class="mk-card flex-1 py-1 text-[10px] font-bold text-white rounded cursor-pointer">1P</button>
+                                <button onclick="pickChar(2, 'zoro')" id="btn-p2-zoro" class="mk-card flex-1 py-1 text-[10px] font-bold text-amber-200 rounded cursor-pointer">2P</button>
+                            </div>
+                        </div>
+                        <!-- Кайдо -->
+                        <div class="mk-card p-1.5 rounded flex flex-col items-center">
+                            <span class="text-[11px] text-purple-300 font-bold mb-1">🐉 КАЙДО</span>
+                            <div class="flex gap-1 w-full">
+                                <button onclick="pickChar(1, 'kaido')" id="btn-p1-kaido" class="mk-card flex-1 py-1 text-[10px] font-bold text-white rounded cursor-pointer">1P</button>
+                                <button onclick="pickChar(2, 'kaido')" id="btn-p2-kaido" class="mk-card flex-1 py-1 text-[10px] font-bold text-amber-200 rounded cursor-pointer">2P</button>
+                            </div>
+                        </div>
+                        <!-- Катакури -->
+                        <div class="mk-card p-1.5 rounded flex flex-col items-center">
+                            <span class="text-[11px] text-pink-300 font-bold mb-1">🍩 КАТАКУРИ</span>
+                            <div class="flex gap-1 w-full">
+                                <button onclick="pickChar(1, 'katakuri')" id="btn-p1-katakuri" class="mk-card flex-1 py-1 text-[10px] font-bold text-white rounded cursor-pointer">1P</button>
+                                <button onclick="pickChar(2, 'katakuri')" id="btn-p2-katakuri" class="mk-card flex-1 py-1 text-[10px] font-bold text-amber-200 rounded cursor-pointer">2P</button>
+                            </div>
+                        </div>
+                        <!-- Кизару -->
+                        <div class="mk-card p-1.5 rounded flex flex-col items-center">
+                            <span class="text-[11px] text-yellow-300 font-bold mb-1">✨ КИЗАРУ</span>
+                            <div class="flex gap-1 w-full">
+                                <button onclick="pickChar(1, 'kizaru')" id="btn-p1-kizaru" class="mk-card flex-1 py-1 text-[10px] font-bold text-white rounded cursor-pointer">1P</button>
+                                <button onclick="pickChar(2, 'kizaru')" id="btn-p2-kizaru" class="mk-card mk-card-p2 flex-1 py-1 text-[10px] font-bold text-amber-200 rounded cursor-pointer">2P</button>
+                            </div>
+                        </div>
+                        <!-- Чёрная Борода -->
+                        <div class="mk-card p-1.5 rounded flex flex-col items-center">
+                            <span class="text-[11px] text-violet-300 font-bold mb-1">🌑 ТИЧ (ЧБ)</span>
+                            <div class="flex gap-1 w-full">
+                                <button onclick="pickChar(1, 'blackbeard')" id="btn-p1-blackbeard" class="mk-card flex-1 py-1 text-[10px] font-bold text-white rounded cursor-pointer">1P</button>
+                                <button onclick="pickChar(2, 'blackbeard')" id="btn-p2-blackbeard" class="mk-card flex-1 py-1 text-[10px] font-bold text-amber-200 rounded cursor-pointer">2P</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Режим и сложность -->
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button id="mode-ai" onclick="setMode('ai')" class="mk-card mk-card-p1 py-1.5 rounded text-xs text-white cursor-pointer">🤖 Против ИИ</button>
+                    <button id="mode-2p" onclick="setMode('2p')" class="mk-card py-1.5 rounded text-xs text-amber-200 cursor-pointer">👥 На двоих</button>
+                </div>
+
+                <div id="diff-row" class="grid grid-cols-3 gap-1">
+                    <button id="diff-easy" onclick="setDiff('easy')" class="mk-card py-1 rounded text-[11px] text-emerald-300 cursor-pointer">Новичок</button>
+                    <button id="diff-medium" onclick="setDiff('medium')" class="mk-card mk-card-p2 py-1 rounded text-[11px] text-amber-300 cursor-pointer">Пират</button>
+                    <button id="diff-hard" onclick="setDiff('hard')" class="mk-card py-1 rounded text-[11px] text-red-400 cursor-pointer">Йонко</button>
+                </div>
+
+                <!-- Выбор Арены -->
+                <div class="grid grid-cols-3 gap-1">
+                    <button id="arena-onigashima" onclick="setArena('onigashima')" class="mk-card mk-card-p1 py-1.5 px-1 rounded text-[10px] text-red-200 cursor-pointer">💀 Онигасима</button>
+                    <button id="arena-mirror" onclick="setArena('mirror')" class="mk-card py-1.5 px-1 rounded text-[10px] text-purple-200 cursor-pointer">🪞 Зазеркалье</button>
+                    <button id="arena-sunny" onclick="setArena('sunny')" class="mk-card py-1.5 px-1 rounded text-[10px] text-sky-200 cursor-pointer">⛵ Санни</button>
+                </div>
+
+                <!-- Кнопка В БОЙ -->
+                <button onclick="startMatch()" class="mk-btn-gold w-full py-2.5 sm:py-3 rounded-lg font-pixel text-sm sm:text-base text-yellow-200 uppercase cursor-pointer">
+                    ⚔️ В БОЙ!
+                </button>
+            </div>
+
+            <!-- Игрок 2 / ИИ -->
+            <div class="lg:col-span-3 mk-panel rounded-xl p-2.5 sm:p-3 flex flex-col items-center justify-between">
+                <div class="w-full flex justify-between items-center border-b border-red-900/80 pb-1.5 mb-1.5">
+                    <span id="p2-role-badge" class="px-2 py-0.5 bg-amber-700 text-yellow-100 text-[10px] font-bold rounded">БОТ (ИИ)</span>
+                    <span id="p2-keys-label" class="text-[10px] text-amber-300/80">Управляет ИИ</span>
+                </div>
+                <canvas id="preview-p2" width="96" height="96" class="pixel-canvas w-20 h-20 sm:w-28 sm:h-28 bg-[#0b0305] border-2 border-amber-700 rounded mb-1.5"></canvas>
+                <div id="p2-name-label" class="font-pixel text-[11px] sm:text-xs text-yellow-300 mb-1 text-center">КИЗАРУ</div>
+                <p id="p2-desc" class="text-[11px] text-red-100/85 text-center leading-tight min-h-[42px]">
+                    Адмирал света. Световые дэши [R], Световой меч [C] и Ясакани но Магатама [T].
+                </p>
+            </div>
+        </div>
+
+        <!-- Подсказка внизу -->
+        <div class="w-full max-w-6xl mk-panel rounded-lg px-3 py-1.5 text-[10px] sm:text-xs text-amber-200/90 flex flex-wrap justify-between gap-1.5">
+            <span><strong class="text-red-400">1P:</strong> A/D — шаг, W — прыжок, S/Q — блок, F — атака, G — сильный, <strong class="text-cyan-300">R — Скилл 1</strong>, <strong class="text-pink-300">C — Скилл 2</strong>, <strong class="text-yellow-300">T — Ульта</strong></span>
+            <span><strong class="text-amber-400">2P:</strong> ←/→ — шаг, ↑ — прыжок, ↓/O — блок, J — атака, K — сильный, <strong class="text-cyan-300">L — Скилл 1</strong>, <strong class="text-pink-300">M — Скилл 2</strong>, <strong class="text-yellow-300">P — Ульта</strong></span>
+        </div>
+    </div>
+
+    <!-- ИГРОВОЙ ЭКРАН -->
+    <div id="game-screen" class="hidden relative w-full h-full flex flex-col bg-black">
+        
+        <!-- MORTAL KOMBAT HUD -->
+        <div class="absolute top-0 left-0 right-0 z-20 px-2 sm:px-5 pt-10 sm:pt-2.5 pointer-events-none">
+            <div class="max-w-6xl mx-auto flex items-start justify-between gap-2 sm:gap-4">
+                
+                <!-- HUD 1P -->
+                <div class="flex-1">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center gap-1.5">
+                            <span id="hud-p1-name" class="font-pixel text-[10px] sm:text-sm text-amber-300 drop-shadow-[0_2px_0_#000]">ЛУФФИ</span>
+                            <span id="hud-p1-status" class="hidden px-1.5 py-0.5 bg-purple-700 text-[9px] text-white rounded border border-amber-300">СТАТУС</span>
+                        </div>
+                        <div class="flex gap-1">
+                            <span id="p1-dot-1" class="w-3 h-3 rounded-sm border border-amber-400 bg-black"></span>
+                            <span id="p1-dot-2" class="w-3 h-3 rounded-sm border border-amber-400 bg-black"></span>
+                        </div>
+                    </div>
+                    <!-- Полоска HP 1P -->
+                    <div class="w-full h-4 sm:h-6 bg-[#1a0508] border-2 border-amber-500 p-0.5 relative shadow-lg">
+                        <div id="hud-p1-hp-lag" class="h-full bg-red-700 transition-all duration-300" style="width: 100%;"></div>
+                        <div id="hud-p1-hp" class="absolute top-0.5 left-0.5 bottom-0.5 bg-gradient-to-r from-red-600 via-amber-500 to-lime-400 transition-all duration-75" style="width: calc(100% - 4px);"></div>
+                    </div>
+                    <!-- Энергия 1P -->
+                    <div class="flex items-center gap-2 mt-1">
+                        <div class="flex-1 h-2.5 bg-black border border-red-800 p-0.5 relative">
+                            <div id="hud-p1-ult" class="h-full bg-gradient-to-r from-amber-600 via-yellow-400 to-red-500" style="width: 0%;"></div>
+                        </div>
+                        <span id="hud-p1-ult-ready" class="hidden font-pixel text-[8px] sm:text-[10px] text-yellow-300 animate-pulse">УЛЬТА [T]</span>
+                    </div>
+                </div>
+
+                <!-- Таймер и раунд -->
+                <div class="flex flex-col items-center px-1">
+                    <div id="hud-round" class="font-pixel text-[8px] sm:text-[10px] text-amber-400 bg-red-950/90 border border-amber-500/60 px-2 py-0.5 mb-0.5">
+                        РАУНД 1
+                    </div>
+                    <div id="hud-timer" class="font-pixel text-xl sm:text-3xl text-white drop-shadow-[0_3px_0_#7f1d1d]">
+                        99
+                    </div>
+                </div>
+
+                <!-- HUD 2P -->
+                <div class="flex-1 text-right">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex gap-1">
+                            <span id="p2-dot-1" class="w-3 h-3 rounded-sm border border-amber-400 bg-black"></span>
+                            <span id="p2-dot-2" class="w-3 h-3 rounded-sm border border-amber-400 bg-black"></span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="hud-p2-status" class="hidden px-1.5 py-0.5 bg-purple-700 text-[9px] text-white rounded border border-amber-300">СТАТУС</span>
+                            <span id="hud-p2-name" class="font-pixel text-[10px] sm:text-sm text-amber-300 drop-shadow-[0_2px_0_#000]">КИЗАРУ</span>
+                        </div>
+                    </div>
+                    <!-- Полоска HP 2P -->
+                    <div class="w-full h-4 sm:h-6 bg-[#1a0508] border-2 border-amber-500 p-0.5 relative shadow-lg">
+                        <div id="hud-p2-hp-lag" class="h-full bg-red-700 transition-all duration-300 ml-auto" style="width: 100%;"></div>
+                        <div id="hud-p2-hp" class="absolute top-0.5 right-0.5 bottom-0.5 bg-gradient-to-l from-red-600 via-amber-500 to-lime-400 transition-all duration-75" style="width: calc(100% - 4px);"></div>
+                    </div>
+                    <!-- Энергия 2P -->
+                    <div class="flex items-center justify-end gap-2 mt-1">
+                        <span id="hud-p2-ult-ready" class="hidden font-pixel text-[8px] sm:text-[10px] text-yellow-300 animate-pulse">УЛЬТА [P]</span>
+                        <div class="flex-1 h-2.5 bg-black border border-red-800 p-0.5 relative">
+                            <div id="hud-p2-ult" class="h-full bg-gradient-to-l from-amber-600 via-yellow-400 to-red-500 ml-auto" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ЦЕНТРАЛЬНЫЕ БАННЕРЫ (РАУНД 1 / В БОЙ! / ДОБЕЙ ЕГО!) -->
+        <div id="banner-box" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center pointer-events-none px-4 text-center">
+            <div id="banner-main" class="font-pixel text-2xl sm:text-5xl md:text-6xl mk-title leading-snug">
+                РАУНД 1
+            </div>
+            <div id="banner-sub" class="hidden font-pixel text-[10px] sm:text-sm text-yellow-200 bg-red-950/90 border-2 border-amber-400 px-4 py-1.5 mt-3">
+                Нажми [T] для Фаталити!
+            </div>
+        </div>
+
+        <!-- ПИКСЕЛЬНЫЙ CANVAS (ВНУТРЕННЕЕ РАЗРЕШЕНИЕ 480x270) -->
+        <canvas id="game-canvas" width="480" height="270" class="pixel-canvas w-full h-full object-fill block"></canvas>
+
+        <!-- СЕНСОРНОЕ УПРАВЛЕНИЕ ДЛЯ IPAD / СМАРТФОНОВ -->
+        <div id="touch-controls" class="md:hidden fixed bottom-2.5 left-2.5 right-2.5 z-20 flex justify-between items-end pointer-events-none">
+            <!-- D-pad -->
+            <div class="grid grid-cols-3 gap-1 pointer-events-auto">
+                <div></div>
+                <button ontouchstart="setKey('KeyW', true)" ontouchend="setKey('KeyW', false)" class="touch-pad w-11 h-11 rounded flex items-center justify-center text-base text-amber-200">▲</button>
+                <div></div>
+                <button ontouchstart="setKey('KeyA', true)" ontouchend="setKey('KeyA', false)" class="touch-pad w-11 h-11 rounded flex items-center justify-center text-base text-amber-200">◀</button>
+                <button ontouchstart="setKey('KeyS', true)" ontouchend="setKey('KeyS', false)" class="touch-pad w-11 h-11 rounded flex items-center justify-center text-sm text-sky-300">🛡️</button>
+                <button ontouchstart="setKey('KeyD', true)" ontouchend="setKey('KeyD', false)" class="touch-pad w-11 h-11 rounded flex items-center justify-center text-base text-amber-200">▶</button>
+            </div>
+            <!-- Атаки и Скиллы 1 / 2 / Ульта -->
+            <div class="grid grid-cols-3 gap-1 pointer-events-auto">
+                <button ontouchstart="setKey('KeyR', true)" ontouchend="setKey('KeyR', false)" class="touch-pad px-2 py-2.5 rounded text-[9px] font-bold text-cyan-300 border-cyan-400">СКИЛЛ 1</button>
+                <button ontouchstart="setKey('KeyC', true)" ontouchend="setKey('KeyC', false)" class="touch-pad px-2 py-2.5 rounded text-[9px] font-bold text-pink-300 border-pink-400">СКИЛЛ 2</button>
+                <button ontouchstart="setKey('KeyT', true)" ontouchend="setKey('KeyT', false)" class="touch-pad px-2 py-2.5 rounded text-[9px] font-bold text-yellow-300 border-yellow-400">УЛЬТА</button>
+                <button ontouchstart="setKey('KeyF', true)" ontouchend="setKey('KeyF', false)" class="touch-pad px-2 py-2.5 rounded text-[9px] font-bold text-white">АТАКА</button>
+                <button ontouchstart="setKey('KeyG', true)" ontouchend="setKey('KeyG', false)" class="touch-pad px-2 py-2.5 rounded text-[9px] font-bold text-red-400">СИЛЬНЫЙ</button>
+                <button ontouchstart="setKey('KeyQ', true)" ontouchend="setKey('KeyQ', false)" class="touch-pad px-2 py-2.5 rounded text-[9px] font-bold text-sky-300">БЛОК</button>
+            </div>
+        </div>
+
+        <!-- ОКНО ИТОГА МАТЧА -->
+        <div id="gameover-modal" class="hidden absolute inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+            <div class="mk-panel rounded-xl p-6 max-w-md w-full text-center border-amber-400">
+                <div class="font-pixel text-[10px] text-red-400 mb-2">ПОЕДИНОК ОКОНЧЕН</div>
+                <h2 id="winner-title" class="font-pixel text-xl sm:text-2xl mk-title mb-3">ПОБЕДИЛ ЛУФФИ!</h2>
+                <p id="winner-quote" class="text-xs sm:text-sm text-amber-100/90 mb-6">«Я стану Королём Пиратов!»</p>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="rematch()" class="mk-btn-gold flex-1 py-3 rounded text-xs font-pixel text-yellow-200 cursor-pointer">🔄 РЕВАНШ</button>
+                    <button onclick="toMenu()" class="mk-card flex-1 py-3 rounded text-xs font-pixel text-white cursor-pointer">🏠 В МЕНЮ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ОКНО ПАУЗЫ -->
+        <div id="pause-modal" class="hidden absolute inset-0 z-40 bg-black/75 flex items-center justify-center p-4">
+            <div class="mk-panel rounded-xl p-6 max-w-sm w-full text-center">
+                <h3 class="font-pixel text-lg text-amber-400 mb-4">ПАУЗА</h3>
+                <div class="flex flex-col gap-2.5">
+                    <button onclick="togglePause()" class="mk-btn-gold py-2.5 rounded text-xs font-pixel text-yellow-200 cursor-pointer">▶ ПРОДОЛЖИТЬ</button>
+                    <button onclick="toggleHelpModal()" class="mk-card py-2.5 rounded text-xs text-amber-300 cursor-pointer">📜 Список приёмов</button>
+                    <button onclick="toMenu()" class="mk-card py-2.5 rounded text-xs text-red-200 cursor-pointer">🏠 Выйти в меню</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- СПРАВКА ПО УНИКАЛЬНЫМ СПОСОБНОСТЯМ ВСЕХ 6 БОЙЦОВ -->
+    <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
+        <div class="mk-panel rounded-xl p-4 sm:p-5 max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-red-800 pb-2 mb-3">
+                <h3 class="font-pixel text-xs sm:text-base text-amber-400">ПРИЁМЫ И УНИКАЛЬНЫЕ МЕХАНИКИ</h3>
+                <button onclick="toggleHelpModal()" class="text-red-400 text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-red-100">
+                <div class="bg-black/60 p-2.5 rounded border border-red-800">
+                    <div class="text-red-400 font-bold mb-1">👒 МОНКИ Д. ЛУФФИ</div>
+                    <p><strong>[R] Пистолет:</strong> Дальний резиновый удар кулаком.</p>
+                    <p><strong>[C] Гому-Гому Базука:</strong> Двойной толчок ладонями с отбросом.</p>
+                    <p><strong>[T] Гир 4 Кинг-Конг Ган:</strong> Огромный кулак Хаки.</p>
+                </div>
+                <div class="bg-black/60 p-2.5 rounded border border-emerald-800">
+                    <div class="text-emerald-400 font-bold mb-1">⚔️ РОРОНОА ЗОРО</div>
+                    <p><strong>[R] 108-Фунтовая Пушка:</strong> Летящий зелёный слэш.</p>
+                    <p><strong>[C] Онигири:</strong> Крестовой рывок тремя катанами.</p>
+                    <p><strong>[T] Санзен Секай:</strong> Молниеносный выпад трёх мечей.</p>
+                </div>
+                <div class="bg-black/60 p-2.5 rounded border border-purple-700">
+                    <div class="text-purple-300 font-bold mb-1">🐉 КАЙДО (Дракон)</div>
+                    <p><strong>[R] Форма Лазурного Дракона:</strong> Превращение на 9 сек! Атаки пускают огненные шары, повторный <strong>[R]</strong> — луч <strong>«Боро Брес»</strong>.</p>
+                    <p><strong>[C] Каифу (Вихри):</strong> Запускает режущие вихри ветра.</p>
+                    <p><strong>[T] Раймэй Хаккэ:</strong> Рывок с чёрными молниями Хаки.</p>
+                </div>
+                <div class="bg-black/60 p-2.5 rounded border border-pink-700">
+                    <div class="text-pink-300 font-bold mb-1">🍩 ШАРЛОТТА КАТАКУРИ</div>
+                    <p><strong>[F] Атака из пончика:</strong> В воздухе открывается пончик-портал, откуда вылетает длинный кулак с Хаки!</p>
+                    <p><strong>[R] Тело из Теста:</strong> Неосязаемость — удары врага проходят сквозь него.</p>
+                    <p><strong>[C] Захват и Раскрутка Тестом:</strong> Хватает врага тестом, раскручивает в вихре, поднимает вверх и швыряет об землю!</p>
+                    <p><strong>[T] Шквал Моти:</strong> Серия из 8 ударов из пончиков.</p>
+                </div>
+                <div class="bg-black/60 p-2.5 rounded border border-yellow-600">
+                    <div class="text-yellow-300 font-bold mb-1">✨ АДМИРАЛ КИЗАРУ</div>
+                    <p><strong>[R] Световые Дэши (Ята но Кагами):</strong> Телепорт за спину врага со скоростью света и удар в спину!</p>
+                    <p><strong>[C] Ама но Муракумо:</strong> Рубящий выпад световым мечом.</p>
+                    <p><strong>[T] Ясакани но Магатама:</strong> Взлёт и град ослепительных световых снарядов.</p>
+                </div>
+                <div class="bg-black/60 p-2.5 rounded border border-violet-700">
+                    <div class="text-violet-300 font-bold mb-1">🌑 ЧЁРНАЯ БОРОДА (ТИЧ)</div>
+                    <p><strong>[R] Чёрная Дыра — Поглощение и Отражение:</strong> Открывает тёмную воронку на 1.5 сек. Если поймает скилл или снаряд врага — <strong>ПОГЛОЩАЕТ</strong> его и мгновенно <strong>ОТРАЖАЕТ</strong> обратно усиленным тёмным взрывом!</p>
+                    <p><strong>[C] Сокрушение Гура-Гура:</strong> Сотрясение воздуха и ударная волна.</p>
+                    <p><strong>[T] Тёмный Катаклизм:</strong> Затягивает в чёрную дыру и бьёт силой землетрясения.</p>
+                </div>
+            </div>
+            <button onclick="toggleHelpModal()" class="mk-btn-gold w-full mt-4 py-2.5 rounded font-pixel text-xs text-yellow-200 cursor-pointer">ЗАКРЫТЬ</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. РЕТРО 16-BIT ЗВУКОВОЙ СИНТЕЗАТОР (WEB AUDIO API)
+         * ============================================================================
+         */
+        class RetroAudio {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            beep(freq, type, dur, vol = 0.18, endFreq = null) {
+                if (!this.enabled) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + dur);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + dur);
+            }
+            noise(dur, vol = 0.2, freq = 900) {
+                if (!this.enabled) return;
+                this.init();
+                const len = Math.floor(this.ctx.sampleRate * dur);
+                const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                const filt = this.ctx.createBiquadFilter();
+                filt.type = 'bandpass';
+                filt.frequency.value = freq;
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + dur);
+                src.connect(filt);
+                filt.connect(gain);
+                gain.connect(this.ctx.destination);
+                src.start();
+            }
+            punch() { this.beep(150, 'square', 0.1, 0.22, 45); this.noise(0.07, 0.16, 700); }
+            heavy() { this.beep(95, 'sawtooth', 0.24, 0.3, 30); this.noise(0.18, 0.28, 450); }
+            slash() { this.noise(0.14, 0.24, 2600); this.beep(880, 'triangle', 0.12, 0.18, 220); }
+            block() { this.beep(280, 'square', 0.08, 0.18, 120); }
+            mochiDodge() { this.beep(420, 'sine', 0.22, 0.22, 180); }
+            lightDash() {
+                this.beep(950, 'sine', 0.16, 0.25, 1950);
+                this.beep(1400, 'triangle', 0.14, 0.18, 600);
+            }
+            darkVortex() {
+                this.beep(140, 'sawtooth', 0.45, 0.28, 45);
+                this.beep(90, 'sine', 0.45, 0.28, 32);
+            }
+            absorbReflect() {
+                this.beep(110, 'sawtooth', 0.2, 0.3, 45);
+                setTimeout(() => {
+                    this.beep(260, 'square', 0.35, 0.35, 920);
+                    this.noise(0.25, 0.3, 650);
+                }, 130);
+            }
+            quake() {
+                this.beep(70, 'sawtooth', 0.42, 0.36, 26);
+                this.noise(0.35, 0.32, 320);
+            }
+            dragonRoar() {
+                this.beep(85, 'sawtooth', 0.7, 0.35, 38);
+                this.beep(130, 'square', 0.65, 0.22, 55);
+                this.noise(0.55, 0.3, 350);
+            }
+            barrageHit() { this.beep(220 + Math.random() * 140, 'square', 0.06, 0.18, 70); }
+            ult() {
+                this.beep(110, 'sawtooth', 0.55, 0.35, 42);
+                this.beep(440, 'square', 0.45, 0.2, 110);
+            }
+            gong() {
+                this.beep(130, 'triangle', 1.0, 0.35, 65);
+                this.beep(195, 'sine', 0.85, 0.25, 97);
+            }
+        }
+        const sfx = new RetroAudio();
+
+        function toggleSound() {
+            sfx.enabled = !sfx.enabled;
+            document.getElementById('btn-sound').innerText = sfx.enabled ? '🔊' : '🔇';
+            if (sfx.enabled) sfx.punch();
+        }
+
+        /**
+         * ============================================================================
+         * 2. КОНФИГУРАЦИЯ ВСЕХ 6 БОЙЦОВ И МЕНЮ
+         * ============================================================================
+         */
+        const FIGHTERS_META = {
+            luffy: {
+                name: 'МОНКИ Д. ЛУФФИ',
+                short: 'ЛУФФИ',
+                hp: 1000,
+                speed: 2.35,
+                jump: -6.4,
+                desc: 'Резиновый человек. Пистолет [R], Базука [C] и Гир 4: Кинг-Конг Ган [T].',
+                quote: '«Я стану Королём Пиратов!»'
+            },
+            zoro: {
+                name: 'РОРОНОА ЗОРО',
+                short: 'ЗОРО',
+                hp: 1050,
+                speed: 2.15,
+                jump: -6.1,
+                desc: 'Мастер трёх мечей. 108-Фунтовая Пушка [R], Онигири [C] и Санзен Секай [T].',
+                quote: '«Я никогда больше не проиграю!»'
+            },
+            kaido: {
+                name: 'КАЙДО',
+                short: 'КАЙДО',
+                hp: 1200,
+                speed: 1.85,
+                jump: -5.8,
+                desc: 'Царь зверей. Форма Дракона [R], Вихри [C] и Громовая Багуа [T].',
+                quote: '«В один на один всегда ставь на Кайдо!»'
+            },
+            katakuri: {
+                name: 'КАТАКУРИ',
+                short: 'КАТАКУРИ',
+                hp: 1050,
+                speed: 2.3,
+                jump: -6.3,
+                desc: 'Кулак из пончика [F], Тесто [R], Захват и бросок тестом [C], Шквал Моти [T].',
+                quote: '«Я вижу твоё будущее!»'
+            },
+            kizaru: {
+                name: 'АДМИРАЛ КИЗАРУ',
+                short: 'КИЗАРУ',
+                hp: 1000,
+                speed: 2.55,
+                jump: -6.5,
+                desc: 'Адмирал света. Световые дэши за спину [R], Световой меч [C] и Ясакани но Магатама [T].',
+                quote: '«Тебя когда-нибудь пинали со скоростью света?»'
+            },
+            blackbeard: {
+                name: 'ЧЁРНАЯ БОРОДА',
+                short: 'ТИЧ',
+                hp: 1180,
+                speed: 1.85,
+                jump: -5.7,
+                desc: 'Владелец 2 фруктов. Чёрная Дыра: поглощает и отражает скиллы [R], Землетрясение [C] и Катаклизм [T].',
+                quote: '«Мечты людей никогда не умрут! Зехахаха!»'
+            }
+        };
+
+        const cfg = {
+            p1: 'katakuri',
+            p2: 'blackbeard',
+            mode: 'ai',
+            diff: 'medium',
+            arena: 'onigashima'
+        };
+
+        function pickChar(player, charId) {
+            sfx.punch();
+            if (player === 1) {
+                cfg.p1 = charId;
+                Object.keys(FIGHTERS_META).forEach(id => {
+                    document.getElementById(`btn-p1-${id}`).classList.toggle('mk-card-p1', id === charId);
+                });
+                document.getElementById('p1-name-label').innerText = FIGHTERS_META[charId].name;
+                document.getElementById('p1-desc').innerText = FIGHTERS_META[charId].desc;
+            } else {
+                cfg.p2 = charId;
+                Object.keys(FIGHTERS_META).forEach(id => {
+                    document.getElementById(`btn-p2-${id}`).classList.toggle('mk-card-p2', id === charId);
+                });
+                document.getElementById('p2-name-label').innerText = FIGHTERS_META[charId].name;
+                document.getElementById('p2-desc').innerText = FIGHTERS_META[charId].desc;
+            }
+            renderPreviews();
+        }
+
+        function setMode(mode) {
+            sfx.block();
+            cfg.mode = mode;
+            document.getElementById('mode-ai').classList.toggle('mk-card-p1', mode === 'ai');
+            document.getElementById('mode-2p').classList.toggle('mk-card-p1', mode === '2p');
+            document.getElementById('diff-row').style.opacity = mode === 'ai' ? '1' : '0.35';
+            document.getElementById('diff-row').style.pointerEvents = mode === 'ai' ? 'auto' : 'none';
+            document.getElementById('p2-role-badge').innerText = mode === 'ai' ? 'БОТ (ИИ)' : 'ИГРОК 2';
+            document.getElementById('p2-keys-label').innerText = mode === 'ai' ? 'Управляет ИИ' : '←→↑↓ + J K L M P';
+        }
+
+        function setDiff(d) {
+            sfx.block();
+            cfg.diff = d;
+            ['easy', 'medium', 'hard'].forEach(k => {
+                document.getElementById(`diff-${k}`).classList.toggle('mk-card-p2', k === d);
+            });
+        }
+
+        function setArena(a) {
+            sfx.slash();
+            cfg.arena = a;
+            ['onigashima', 'mirror', 'sunny'].forEach(k => {
+                document.getElementById(`arena-${k}`).classList.toggle('mk-card-p1', k === a);
+            });
+        }
+
+        function toggleHelpModal() {
+            document.getElementById('help-modal').classList.toggle('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * 3. ПИКСЕЛЬ-АРТ РЕНДЕРЕР ПОРТРЕТОВ (6 БОЙЦОВ)
+         * ============================================================================
+         */
+        function pxRect(ctx, x, y, w, h, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        function drawPixelPortrait(canvasId, charId, flip = false) {
+            const c = document.getElementById(canvasId);
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, 96, 96);
+
+            pxRect(ctx, 0, 0, 96, 96, '#140407');
+            for (let y = 0; y < 96; y += 8) {
+                pxRect(ctx, 0, y, 96, 2, '#2a080e');
+            }
+
+            ctx.save();
+            if (flip) {
+                ctx.translate(96, 0);
+                ctx.scale(-1, 1);
+            }
+
+            if (charId === 'luffy') {
+                pxRect(ctx, 18, 26, 60, 6, '#eab308');
+                pxRect(ctx, 28, 12, 40, 14, '#facc15');
+                pxRect(ctx, 28, 22, 40, 4, '#dc2626');
+                pxRect(ctx, 28, 32, 40, 10, '#09090b');
+                pxRect(ctx, 30, 38, 36, 28, '#fed7aa');
+                pxRect(ctx, 38, 44, 4, 4, '#000');
+                pxRect(ctx, 54, 44, 4, 4, '#000');
+                pxRect(ctx, 54, 50, 8, 2, '#991b1b');
+                pxRect(ctx, 38, 56, 20, 6, '#fff');
+                pxRect(ctx, 38, 58, 20, 2, '#000');
+                pxRect(ctx, 20, 68, 56, 28, '#dc2626');
+                pxRect(ctx, 40, 68, 16, 28, '#fed7aa');
+            } else if (charId === 'zoro') {
+                pxRect(ctx, 26, 14, 44, 22, '#16a34a');
+                pxRect(ctx, 22, 20, 8, 14, '#15803d');
+                pxRect(ctx, 66, 20, 8, 14, '#15803d');
+                pxRect(ctx, 30, 34, 36, 30, '#fed7aa');
+                pxRect(ctx, 54, 36, 2, 16, '#7f1d1d');
+                pxRect(ctx, 38, 42, 6, 4, '#000');
+                pxRect(ctx, 52, 42, 8, 2, '#000');
+                pxRect(ctx, 18, 66, 60, 30, '#15803d');
+                pxRect(ctx, 36, 66, 24, 16, '#fed7aa');
+            } else if (charId === 'kaido') {
+                pxRect(ctx, 12, 16, 10, 18, '#e2e8f0');
+                pxRect(ctx, 16, 10, 8, 8, '#cbd5e1');
+                pxRect(ctx, 74, 16, 10, 18, '#e2e8f0');
+                pxRect(ctx, 72, 10, 8, 8, '#cbd5e1');
+                pxRect(ctx, 22, 18, 52, 46, '#09090b');
+                pxRect(ctx, 30, 30, 36, 32, '#fdba74');
+                pxRect(ctx, 36, 38, 8, 4, '#ef4444');
+                pxRect(ctx, 52, 38, 8, 4, '#ef4444');
+                pxRect(ctx, 16, 54, 24, 4, '#09090b');
+                pxRect(ctx, 56, 54, 24, 4, '#09090b');
+                pxRect(ctx, 14, 66, 68, 30, '#581c87');
+                pxRect(ctx, 28, 66, 40, 30, '#fdba74');
+            } else if (charId === 'katakuri') {
+                pxRect(ctx, 26, 10, 44, 24, '#be123c');
+                pxRect(ctx, 32, 6, 10, 8, '#e11d48');
+                pxRect(ctx, 52, 6, 10, 8, '#e11d48');
+                pxRect(ctx, 30, 32, 36, 32, '#fed7aa');
+                pxRect(ctx, 36, 38, 8, 4, '#000');
+                pxRect(ctx, 52, 38, 8, 4, '#000');
+                pxRect(ctx, 26, 46, 44, 22, '#312e81');
+                pxRect(ctx, 28, 50, 40, 4, '#4338ca');
+                pxRect(ctx, 18, 68, 60, 28, '#18181b');
+                pxRect(ctx, 16, 64, 6, 6, '#e2e8f0');
+                pxRect(ctx, 74, 64, 6, 6, '#e2e8f0');
+            } else if (charId === 'kizaru') {
+                // Кудрявые тёмные волосы
+                pxRect(ctx, 28, 14, 40, 16, '#18181b');
+                // Лицо
+                pxRect(ctx, 30, 28, 36, 36, '#fed7aa');
+                // Оранжево-жёлтые солнцезащитные очки
+                pxRect(ctx, 32, 38, 13, 7, '#f59e0b');
+                pxRect(ctx, 51, 38, 13, 7, '#f59e0b');
+                pxRect(ctx, 45, 40, 6, 2, '#78350f');
+                // Фирменная ухмылка
+                pxRect(ctx, 38, 54, 20, 3, '#9a3412');
+                // Жёлтый полосатый костюм + белый плащ Дозора на плечах
+                pxRect(ctx, 14, 64, 68, 32, '#f8fafc');
+                pxRect(ctx, 26, 66, 44, 30, '#eab308');
+                pxRect(ctx, 32, 66, 4, 30, '#a16207');
+                pxRect(ctx, 46, 66, 4, 30, '#a16207');
+                pxRect(ctx, 60, 66, 4, 30, '#a16207');
+                pxRect(ctx, 44, 66, 8, 22, '#1e293b'); // галстук
+            } else if (charId === 'blackbeard') {
+                // Пиратская треуголка с черепом
+                pxRect(ctx, 14, 22, 68, 8, '#09090b');
+                pxRect(ctx, 24, 10, 48, 14, '#18181b');
+                pxRect(ctx, 44, 13, 8, 8, '#f8fafc');
+                // Кудрявые чёрные волосы и густая чёрная борода
+                pxRect(ctx, 22, 28, 52, 38, '#09090b');
+                pxRect(ctx, 30, 30, 36, 22, '#d97706');
+                // Ухмылка с выбитыми зубами
+                pxRect(ctx, 36, 44, 24, 6, '#fff');
+                pxRect(ctx, 42, 44, 4, 6, '#000');
+                pxRect(ctx, 52, 44, 4, 6, '#000');
+                // Косички бороды
+                pxRect(ctx, 26, 54, 44, 16, '#09090b');
+                // Капитанский кафтан и красный пояс
+                pxRect(ctx, 14, 68, 68, 28, '#18181b');
+                pxRect(ctx, 32, 68, 32, 16, '#d97706');
+                pxRect(ctx, 26, 82, 44, 10, '#dc2626');
+            }
+            ctx.restore();
+        }
+
+        function renderPreviews() {
+            drawPixelPortrait('preview-p1', cfg.p1, false);
+            drawPixelPortrait('preview-p2', cfg.p2, true);
+        }
+
+        /**
+         * ============================================================================
+         * 4. ИГРОВОЙ ДВИЖОК, АРЕНЫ, ЧАСТИЦЫ И СНАРЯДЫ
+         * ============================================================================
+         */
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const W = 480;
+        const H = 270;
+        const GROUND_Y = 232;
+
+        let state = 'menu'; // 'menu' | 'intro' | 'fight' | 'finish_him' | 'round_over' | 'match_over'
+        let paused = false;
+        let roundNum = 1;
+        let timer = 99;
+        let timerId = null;
+        let shake = 0;
+        let flashAlpha = 0;
+        let flashColor = '#fff';
+        let slowMo = 1;
+        let finishTimer = 0;
+
+        const keys = {};
+        window.addEventListener('keydown', e => {
+            keys[e.code] = true;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+            if (e.code === 'Escape' && state !== 'menu') togglePause();
+        });
+        window.addEventListener('keyup', e => { keys[e.code] = false; });
+        function setKey(code, val) { keys[code] = val; }
+
+        let particles = [];
+        let popups = [];
+        let projectiles = [];
+
+        function spawnParticles(x, y, color, count = 10, speed = 2.8) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = 0.5 + Math.random() * speed;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s - 0.8,
+                    color,
+                    size: Math.random() < 0.5 ? 2 : 3,
+                    life: 16 + Math.random() * 14
+                });
+            }
+        }
+
+        function spawnPopup(x, y, text, color = '#facc15') {
+            popups.push({ x, y, text, color, life: 44 });
+        }
+
+        /**
+         * ============================================================================
+         * 5. КЛАСС БОЙЦА (ЛУФФИ, ЗОРО, КАЙДО, КАТАКУРИ, КИЗАРУ, ЧЁРНАЯ БОРОДА)
+         * ============================================================================
+         */
+        class PixelFighter {
+            constructor(pNum, charId, x, facing) {
+                this.pNum = pNum;
+                this.charId = charId;
+                this.meta = FIGHTERS_META[charId];
+                this.x = x;
+                this.y = GROUND_Y;
+                this.vx = 0;
+                this.vy = 0;
+                this.facing = facing;
+
+                this.hp = this.meta.hp;
+                this.maxHp = this.meta.hp;
+                this.energy = 0;
+                this.wins = 0;
+
+                this.state = 'idle'; // 'idle'|'walk'|'jump'|'crouch'|'attack'|'hurt'|'grabbed'|'stunned'|'dead'|'victory'
+                this.timer = 0;
+                this.attackKind = null;
+                this.hasHit = false;
+                this.blocking = false;
+                this.anim = 0;
+                this.combo = 0;
+                this.comboTimer = 0;
+
+                // Уникальные таймеры и состояния способностей
+                this.dragonTimer = 0;       // Кайдо: форма Лазурного Дракона
+                this.mochiTimer = 0;        // Катакури: тело из теста
+                this.mochiCooldown = 0;     // Катакури: КД теста
+                this.donutPunchLen = 0;     // Катакури: длина кулака из воздушного пончика
+                this.barrageHits = 0;       // Катакури: счётчик ударов шквала ульты
+                this.grabTarget = null;     // Катакури: схваченный тестом противник
+                this.grabPhaseTimer = 0;    // Катакури: таймер фазы раскрутки и броска
+                this.lightDashTrail = [];   // Кизару: световой след дэша
+                this.darkAbsorbTimer = 0;   // Чёрная Борода: активная Чёрная Дыра поглощения
+                this.darkAbsorbCD = 0;      // Чёрная Борода: КД Чёрной Дыры
+                this.stretchPx = 0;         // Луффи: длина руки
+            }
+
+            resetRound(x, facing) {
+                this.x = x;
+                this.y = GROUND_Y;
+                this.vx = 0;
+                this.vy = 0;
+                this.facing = facing;
+                this.hp = this.maxHp;
+                this.state = 'idle';
+                this.timer = 0;
+                this.attackKind = null;
+                this.hasHit = false;
+                this.blocking = false;
+                this.combo = 0;
+                this.dragonTimer = 0;
+                this.mochiTimer = 0;
+                this.mochiCooldown = 0;
+                this.donutPunchLen = 0;
+                this.grabTarget = null;
+                this.grabPhaseTimer = 0;
+                this.lightDashTrail = [];
+                this.darkAbsorbTimer = 0;
+                this.darkAbsorbCD = 0;
+                this.stretchPx = 0;
+            }
+
+            get isDragon() { return this.charId === 'kaido' && this.dragonTimer > 0; }
+            get isMochi() { return this.charId === 'katakuri' && this.mochiTimer > 0; }
+            get isDarkAbsorbing() { return this.charId === 'blackbeard' && this.darkAbsorbTimer > 0; }
+
+            gainEnergy(val) {
+                this.energy = Math.min(100, this.energy + val);
+            }
+
+            // Поглощение и обратное отражение скилла Чёрной Бородой!
+            triggerDarkReflect(attacker, absorbedDmg, label = 'СКИЛЛ') {
+                this.darkAbsorbTimer = 0;
+                sfx.absorbReflect();
+                shake = 9;
+                flashAlpha = 0.42;
+                flashColor = '#7e22ce';
+                spawnParticles(this.x + this.facing * 18, this.y - 30, '#a855f7', 26, 4.2);
+                spawnPopup(this.x, this.y - 68, `ПОГЛОЩЕНО: ${label}!`, '#c084fc');
+
+                const reflectedDmg = Math.max(135, Math.round(absorbedDmg * 1.45));
+                const dir = attacker.x >= this.x ? 1 : -1;
+                this.facing = dir;
+
+                // Запускаем мощный тёмно-фиолетовый отражённый снаряд-взрыв обратно во врага
+                projectiles.push({
+                    owner: this,
+                    x: this.x + dir * 24,
+                    y: this.y - 28,
+                    vx: dir * 7.8,
+                    dmg: reflectedDmg,
+                    type: 'dark_reflect',
+                    life: 90,
+                    unreflectable: true
+                });
+                this.gainEnergy(20);
+            }
+
+            takeDamage(dmg, kbX, kbY, label = '', isSpec = false, attackerRef = null) {
+                if (this.state === 'dead') return;
+
+                // 1. ЧЁРНАЯ БОРОДА: Если открыта Чёрная Дыра и противник бьёт скиллом / спецприёмом — ПОГЛОЩЕНИЕ И ОТРАЖЕНИЕ!
+                if (this.isDarkAbsorbing && isSpec && this.state !== 'stunned') {
+                    const source = attackerRef || (this.pNum === 1 ? p2 : p1);
+                    this.triggerDarkReflect(source, dmg, label || 'СПОСОБНОСТЬ');
+                    return;
+                }
+
+                // 2. КАТАКУРИ В ФОРМЕ ТЕСТА: Неосязаемость!
+                if (this.isMochi && this.state !== 'stunned') {
+                    sfx.mochiDodge();
+                    spawnParticles(this.x, this.y - 28, '#f8fafc', 12, 2.2);
+                    spawnPopup(this.x, this.y - 58, 'ПРОМАХ! ТЕСТО!', '#f8fafc');
+                    this.gainEnergy(8);
+                    return;
+                }
+
+                // Фаза ДОБЕЙ ЕГО!
+                if (this.state === 'stunned') {
+                    this.hp = 0;
+                    this.state = 'dead';
+                    this.vy = -5.5;
+                    this.vx = kbX * 1.4;
+                    shake = 12;
+                    flashAlpha = 0.65;
+                    flashColor = '#dc2626';
+                    sfx.ult();
+                    spawnParticles(this.x, this.y - 25, '#ef4444', 35, 4);
+                    return;
+                }
+
+                let finalDmg = dmg;
+                if (this.isDragon) finalDmg = Math.round(finalDmg * 0.7);
+
+                if (this.blocking && this.state !== 'attack' && this.state !== 'hurt' && this.state !== 'grabbed') {
+                    finalDmg = Math.round(finalDmg * 0.2);
+                    sfx.block();
+                    spawnPopup(this.x, this.y - 54, `БЛОК -${finalDmg}`, '#38bdf8');
+                    spawnParticles(this.x + this.facing * 10, this.y - 28, '#38bdf8', 6, 1.8);
+                    this.vx = kbX * 0.3;
+                    this.gainEnergy(5);
+                } else {
+                    this.hp = Math.max(0, this.hp - finalDmg);
+                    this.gainEnergy(Math.round(finalDmg * 0.14));
+
+                    const attacker = this.pNum === 1 ? p2 : p1;
+                    attacker.combo++;
+                    attacker.comboTimer = 85;
+
+                    let txt = `-${finalDmg}`;
+                    if (attacker.combo >= 2) txt = `КОМБО x${attacker.combo}! (-${finalDmg})`;
+                    else if (label) txt = `${label} -${finalDmg}`;
+
+                    spawnPopup(this.x, this.y - 56, txt, isSpec ? '#facc15' : '#ef4444');
+
+                    if (isSpec || finalDmg >= 100) {
+                        sfx.heavy();
+                        shake = 7;
+                        flashAlpha = 0.28;
+                        flashColor = '#fff';
+                    } else {
+                        sfx.punch();
+                        shake = 3;
+                    }
+
+                    spawnParticles(this.x, this.y - 26, isSpec ? '#facc15' : '#ef4444', isSpec ? 16 : 9, 3);
+
+                    if ((!this.isDragon || isSpec) && this.state !== 'grabbed') {
+                        this.state = 'hurt';
+                        this.timer = isSpec ? 18 : 11;
+                    }
+                    this.vx = this.isDragon ? kbX * 0.4 : kbX;
+                    if (kbY !== 0 && !this.isDragon) this.vy = kbY;
+                }
+
+                if (this.hp <= 0) {
+                    this.hp = 0;
+                    handleKO(this);
+                }
+            }
+
+            startAttack(kind) {
+                if (this.state === 'hurt' || this.state === 'dead' || this.state === 'stunned' || this.state === 'grabbed') return;
+
+                // Если Катакури в форме теста и нажимает атаку — контрудар из теста!
+                if (this.isMochi && (kind === 'light' || kind === 'heavy')) {
+                    this.mochiTimer = 0;
+                    kind = 'mochi_counter';
+                } else if (this.state === 'attack') {
+                    return;
+                }
+
+                // Проверка ульты или добивания
+                if (kind === 'ult') {
+                    if (state === 'finish_him') {
+                        kind = 'fatality';
+                    } else if (this.energy < 100) {
+                        return;
+                    } else {
+                        this.energy = 0;
+                    }
+                }
+
+                // =====================================================================
+                // СПЕЦПРИЁМ 1 [R / L]
+                // =====================================================================
+                if (kind === 'special1') {
+                    // 1. КАЙДО: Трансформация в Дракона или Огненный луч Боро Брес
+                    if (this.charId === 'kaido') {
+                        if (!this.isDragon) {
+                            this.dragonTimer = 540;
+                            this.state = 'attack';
+                            this.attackKind = 'dragon_transform';
+                            this.timer = 24;
+                            sfx.dragonRoar();
+                            shake = 8;
+                            flashAlpha = 0.45;
+                            flashColor = '#38bdf8';
+                            spawnParticles(this.x, this.y - 35, '#38bdf8', 28, 4.2);
+                            spawnPopup(this.x, this.y - 72, 'ФОРМА ЛАЗУРНОГО ДРАКОНА!', '#38bdf8');
+                            return;
+                        } else {
+                            this.state = 'attack';
+                            this.attackKind = 'bolo_breath';
+                            this.timer = 32;
+                            this.hasHit = false;
+                            sfx.dragonRoar();
+                            shake = 7;
+                            spawnPopup(this.x, this.y - 80, 'БОРО БРЕС!', '#f97316');
+                            return;
+                        }
+                    }
+
+                    // 2. КАТАКУРИ: Превращение в тесто Моти
+                    if (this.charId === 'katakuri') {
+                        if (this.mochiCooldown > 0 || this.isMochi) return;
+                        this.mochiTimer = 140;
+                        this.mochiCooldown = 200;
+                        sfx.mochiDodge();
+                        spawnParticles(this.x, this.y - 28, '#f8fafc', 16, 2.5);
+                        spawnPopup(this.x, this.y - 62, 'ТЕЛО ИЗ ТЕСТА (МОТИ)!', '#f8fafc');
+                        return;
+                    }
+
+                    // 3. КИЗАРУ: Световые дэши (Ята но Кагами) — телепорт за спину врага!
+                    if (this.charId === 'kizaru') {
+                        const opp = this.pNum === 1 ? p2 : p1;
+                        const oldX = this.x;
+                        const targetX = Math.max(30, Math.min(W - 30, opp.x + this.facing * 36));
+                        this.lightDashTrail.push({ x1: oldX, x2: targetX, y: this.y - 28, life: 16 });
+                        this.x = targetX;
+                        this.facing = opp.x >= this.x ? 1 : -1;
+                        this.state = 'attack';
+                        this.attackKind = 'kizaru_dash_kick';
+                        this.timer = 20;
+                        this.hasHit = false;
+                        sfx.lightDash();
+                        flashAlpha = 0.25;
+                        flashColor = '#fef08a';
+                        spawnParticles(oldX, this.y - 28, '#facc15', 14, 3.5);
+                        spawnParticles(this.x, this.y - 28, '#fef08a', 14, 3.5);
+                        spawnPopup(this.x, this.y - 62, 'ЯТА НО КАГАМИ!', '#facc15');
+                        return;
+                    }
+
+                    // 4. ЧЁРНАЯ БОРОДА: Чёрная Дыра — Поглощение и Отражение!
+                    if (this.charId === 'blackbeard') {
+                        if (this.darkAbsorbCD > 0 || this.isDarkAbsorbing) return;
+                        this.darkAbsorbTimer = 95; // ~1.6 секунды активной чёрной дыры
+                        this.darkAbsorbCD = 160;
+                        sfx.darkVortex();
+                        spawnParticles(this.x + this.facing * 20, this.y - 28, '#7e22ce', 18, 2.6);
+                        spawnPopup(this.x, this.y - 66, 'КУРОУЗУ: ПОГЛОЩЕНИЕ!', '#c084fc');
+                        return;
+                    }
+                }
+
+                // =====================================================================
+                // СПЕЦПРИЁМ 2 [C / M]
+                // =====================================================================
+                if (kind === 'special2') {
+                    // КАТАКУРИ: Захват тестом -> раскрутка -> подъём вверх -> бросок об землю!
+                    if (this.charId === 'katakuri') {
+                        this.state = 'attack';
+                        this.attackKind = 'katakuri_grab_start';
+                        this.timer = 22;
+                        this.hasHit = false;
+                        sfx.mochiDodge();
+                        spawnPopup(this.x, this.y - 60, 'ЗАХВАТ ТЕСТОМ!', '#f472b6');
+                        return;
+                    }
+                }
+
+                this.state = 'attack';
+                this.attackKind = kind;
+                this.hasHit = false;
+                this.blocking = false;
+                this.stretchPx = 0;
+                this.donutPunchLen = 0;
+                this.barrageHits = 0;
+
+                if (kind === 'light') {
+                    if (this.charId === 'katakuri') {
+                        // КАТАКУРИ: Обычная атака — длинный кулак с Хаки из воздушного пончика!
+                        this.timer = 22;
+                        sfx.punch();
+                    } else if (this.charId === 'blackbeard') {
+                        // ТИЧ: Удар землетрясения Гура-Гура
+                        this.timer = 20;
+                        sfx.quake();
+                        shake = 4;
+                    } else if (this.isDragon) {
+                        this.timer = 16;
+                        sfx.heavy();
+                        projectiles.push({
+                            owner: this, x: this.x + this.facing * 32, y: this.y - 42,
+                            vx: this.facing * 5.8, dmg: 75, type: 'fireball', life: 80
+                        });
+                    } else {
+                        this.timer = 15;
+                        this.charId === 'zoro' ? sfx.slash() : sfx.punch();
+                    }
+                } else if (kind === 'heavy') {
+                    this.timer = 24;
+                    this.vx = this.facing * 1.8;
+                    if (this.isDragon) {
+                        sfx.dragonRoar();
+                        projectiles.push({
+                            owner: this, x: this.x + this.facing * 32, y: this.y - 36,
+                            vx: this.facing * 6.5, dmg: 110, type: 'wind_scythe', life: 80
+                        });
+                    } else if (this.charId === 'blackbeard') {
+                        sfx.quake();
+                        shake = 5;
+                    } else {
+                        this.charId === 'zoro' ? sfx.slash() : sfx.punch();
+                    }
+                } else if (kind === 'mochi_counter') {
+                    this.timer = 22;
+                    this.vx = this.facing * 4.5;
+                    sfx.heavy();
+                    spawnPopup(this.x, this.y - 60, 'КОНТРУДАР МОТИ!', '#f472b6');
+                } else if (kind === 'special1') {
+                    // Луффи и Зоро Скилл 1
+                    this.timer = 30;
+                    sfx.heavy();
+                    if (this.charId === 'luffy') {
+                        spawnPopup(this.x, this.y - 58, 'ГОМУ-ГОМУ ПИСТОЛЕТ!', '#38bdf8');
+                    } else if (this.charId === 'zoro') {
+                        sfx.slash();
+                        spawnPopup(this.x, this.y - 58, '108-ФУНТОВАЯ ПУШКА!', '#34d399');
+                        projectiles.push({
+                            owner: this, x: this.x + this.facing * 20, y: this.y - 28,
+                            vx: this.facing * 6.2, dmg: 115, type: 'zoro_slash', life: 85
+                        });
+                    }
+                } else if (kind === 'special2') {
+                    // Скилл 2 для остальных бойцов
+                    this.timer = 28;
+                    if (this.charId === 'luffy') {
+                        sfx.heavy();
+                        this.vx = this.facing * 4.0;
+                        spawnPopup(this.x, this.y - 58, 'ГОМУ-ГОМУ БАЗУКА!', '#f87171');
+                    } else if (this.charId === 'zoro') {
+                        sfx.slash();
+                        this.vx = this.facing * 7.5;
+                        spawnPopup(this.x, this.y - 58, 'ОНИГИРИ!', '#34d399');
+                    } else if (this.charId === 'kaido') {
+                        sfx.dragonRoar();
+                        spawnPopup(this.x, this.y - 66, 'КАИФУ (ВИХРИ)!', '#38bdf8');
+                        projectiles.push({
+                            owner: this, x: this.x + this.facing * 26, y: this.y - 30,
+                            vx: this.facing * 5.8, dmg: 120, type: 'wind_scythe', life: 85
+                        });
+                    } else if (this.charId === 'kizaru') {
+                        sfx.lightDash();
+                        this.vx = this.facing * 6.5;
+                        spawnPopup(this.x, this.y - 58, 'АМА НО МУРАКУМО!', '#facc15');
+                    } else if (this.charId === 'blackbeard') {
+                        sfx.quake();
+                        shake = 7;
+                        spawnPopup(this.x, this.y - 66, 'СОКРУШЕНИЕ ГУРА-ГУРА!', '#38bdf8');
+                        projectiles.push({
+                            owner: this, x: this.x + this.facing * 24, y: this.y - 26,
+                            vx: this.facing * 6.4, dmg: 130, type: 'quake_wave', life: 80
+                        });
+                    }
+                } else if (kind === 'ult' || kind === 'fatality') {
+                    sfx.ult();
+                    shake = 8;
+                    flashAlpha = 0.4;
+
+                    if (this.charId === 'katakuri') {
+                        this.timer = 64;
+                        flashColor = '#ec4899';
+                        spawnPopup(this.x, this.y - 64, kind === 'fatality' ? 'ФАТАЛЬНЫЙ ШКВАЛ МОТИ!' : 'ШКВАЛ МОТИ (ДЗАНГИРИ)!', '#f472b6');
+                    } else if (this.charId === 'kizaru') {
+                        // УЛЬТА КИЗАРУ: Взлёт в воздух и обстрел десятками световых снарядов!
+                        this.timer = 62;
+                        flashColor = '#facc15';
+                        this.vy = -5.5;
+                        spawnPopup(this.x, this.y - 72, kind === 'fatality' ? 'СВЕТОВОЙ СУД!' : 'ЯСАКАНИ НО МАГАТАМА!', '#fef08a');
+                    } else if (this.charId === 'blackbeard') {
+                        // УЛЬТА ТИЧА: Тёмный Катаклизм
+                        this.timer = 52;
+                        flashColor = '#581c87';
+                        spawnPopup(this.x, this.y - 68, kind === 'fatality' ? 'АБСОЛЮТНАЯ ТЬМА!' : 'ТЁМНЫЙ КАТАКЛИЗМ!', '#c084fc');
+                    } else if (this.charId === 'kaido') {
+                        this.timer = 44;
+                        flashColor = '#a855f7';
+                        this.vx = this.facing * 8.5;
+                        spawnPopup(this.x, this.y - 68, kind === 'fatality' ? 'КАЭН ДАЙКОКУ!' : 'РАЙМЭЙ ХАККЭ!', '#c084fc');
+                    } else if (this.charId === 'luffy') {
+                        this.timer = 44;
+                        flashColor = '#ef4444';
+                        this.vx = this.facing * 4.2;
+                        spawnPopup(this.x, this.y - 64, kind === 'fatality' ? 'БАДЖРАНГ ГАН!' : 'ГИР 4: КИНГ-КОНГ ГАН!', '#facc15');
+                    } else {
+                        this.timer = 44;
+                        flashColor = '#10b981';
+                        this.vx = this.facing * 9.0;
+                        spawnPopup(this.x, this.y - 64, kind === 'fatality' ? 'КОРОЛЬ АДА: ЭНМА!' : 'САНЗЕН СЕКАЙ!', '#34d399');
+                    }
+                }
+            }
+
+            update(opp) {
+                this.anim += 0.16 * slowMo;
+
+                if (this.comboTimer > 0) {
+                    this.comboTimer -= slowMo;
+                    if (this.comboTimer <= 0) this.combo = 0;
+                }
+
+                if (this.dragonTimer > 0) {
+                    this.dragonTimer -= slowMo;
+                    if (Math.random() < 0.35) {
+                        spawnParticles(this.x + (Math.random() - 0.5) * 40, this.y - 25 - Math.random() * 45, '#38bdf8', 1, 1.2);
+                    }
+                }
+
+                if (this.mochiTimer > 0) {
+                    this.mochiTimer -= slowMo;
+                    if (Math.random() < 0.4) {
+                        spawnParticles(this.x + (Math.random() - 0.5) * 20, this.y - 10 - Math.random() * 35, '#f8fafc', 1, 0.8);
+                    }
+                }
+                if (this.mochiCooldown > 0) this.mochiCooldown -= slowMo;
+
+                // Чёрная Борода: активная воронка поглощения притягивает врага и частицы тьмы
+                if (this.darkAbsorbTimer > 0) {
+                    this.darkAbsorbTimer -= slowMo;
+                    const vortexX = this.x + this.facing * 24;
+                    const vortexY = this.y - 28;
+                    if (Math.random() < 0.75) {
+                        const a = Math.random() * Math.PI * 2;
+                        spawnParticles(vortexX + Math.cos(a) * 18, vortexY + Math.sin(a) * 18, '#7e22ce', 1, 0.6);
+                    }
+                    // Притягиваем противника ближе к чёрной дыре
+                    if (opp.state !== 'dead' && opp.state !== 'stunned') {
+                        const pullDir = Math.sign(vortexX - opp.x);
+                        opp.x += pullDir * 1.15 * slowMo;
+                    }
+                }
+                if (this.darkAbsorbCD > 0) this.darkAbsorbCD -= slowMo;
+
+                // Обновление светового следа Кизару
+                for (let i = this.lightDashTrail.length - 1; i >= 0; i--) {
+                    this.lightDashTrail[i].life -= slowMo;
+                    if (this.lightDashTrail[i].life <= 0) this.lightDashTrail.splice(i, 1);
+                }
+
+                // СПЕЦИАЛЬНАЯ АНИМАЦИЯ ЗАХВАТА И БРОСКА ТЕСТОМ КАТАКУРИ
+                if (this.state === 'attack' && this.attackKind === 'katakuri_grab_throw' && this.grabTarget) {
+                    this.updateKatakuriThrow(opp);
+                    return;
+                }
+
+                // Гравитация (Дракон и Кизару во время ульты зависают в воздухе)
+                const isHoveringUlt = (this.charId === 'kizaru' && this.state === 'attack' && (this.attackKind === 'ult' || this.attackKind === 'fatality') && this.timer > 12);
+
+                if (this.state === 'grabbed') {
+                    // Позицией управляет Катакури во время захвата
+                    return;
+                } else if (!this.isDragon && !isHoveringUlt) {
+                    if (this.y < GROUND_Y || this.vy < 0) {
+                        this.vy += 0.34 * slowMo;
+                    }
+                    this.y += this.vy * slowMo;
+                    if (this.y >= GROUND_Y) {
+                        this.y = GROUND_Y;
+                        this.vy = 0;
+                        if (this.state === 'jump') this.state = 'idle';
+                    }
+                } else if (this.isDragon) {
+                    const targetDragonY = GROUND_Y - 12 + Math.sin(this.anim * 1.5) * 5;
+                    this.y += (targetDragonY - this.y) * 0.15;
+                    this.vy = 0;
+                } else if (isHoveringUlt) {
+                    this.y += (115 - this.y) * 0.14;
+                    this.vy = 0;
+                }
+
+                this.x += this.vx * slowMo;
+                this.vx *= 0.82;
+
+                if (this.x < 26) this.x = 26;
+                if (this.x > W - 26) this.x = W - 26;
+
+                if (this.state === 'idle' || this.state === 'walk' || this.state === 'crouch') {
+                    this.facing = opp.x >= this.x ? 1 : -1;
+                }
+
+                if (this.timer > 0) {
+                    this.timer -= slowMo;
+
+                    if (this.state === 'attack') {
+                        // Длина резиновой руки Луффи
+                        if (this.charId === 'luffy') {
+                            if (this.attackKind === 'special1') {
+                                this.stretchPx = Math.sin((1 - this.timer / 30) * Math.PI) * 125;
+                            } else if (this.attackKind === 'ult' || this.attackKind === 'fatality') {
+                                this.stretchPx = Math.sin((1 - this.timer / 44) * Math.PI) * 90;
+                            }
+                        }
+
+                        // Длина кулака Катакури, вылетающего из воздушного пончика при обычной атаке [F]!
+                        if (this.charId === 'katakuri' && this.attackKind === 'light') {
+                            this.donutPunchLen = Math.sin((1 - this.timer / 22) * Math.PI) * 78;
+                        }
+
+                        // УЛЬТА КАТАКУРИ: ШКВАЛ МОТИ
+                        if (this.charId === 'katakuri' && (this.attackKind === 'ult' || this.attackKind === 'fatality')) {
+                            this.handleKatakuriBarrage(opp);
+                        }
+                        // УЛЬТА КИЗАРУ: ЯСАКАНИ НО МАГАТАМА (град световых снарядов сверху!)
+                        else if (this.charId === 'kizaru' && (this.attackKind === 'ult' || this.attackKind === 'fatality')) {
+                            this.handleKizaruUltRain(opp);
+                        }
+                        // УЛЬТА ТИЧА: ТЁМНЫЙ КАТАКЛИЗМ (затягивает и бьёт землетрясением)
+                        else if (this.charId === 'blackbeard' && (this.attackKind === 'ult' || this.attackKind === 'fatality')) {
+                            this.handleBlackbeardUlt(opp);
+                        }
+                        else if (!this.hasHit) {
+                            this.checkHit(opp);
+                        }
+                    }
+
+                    if (this.timer <= 0) {
+                        if (this.state === 'attack' || this.state === 'hurt') {
+                            this.state = this.y < GROUND_Y && !this.isDragon ? 'jump' : 'idle';
+                            this.attackKind = null;
+                            this.stretchPx = 0;
+                            this.donutPunchLen = 0;
+                        }
+                    }
+                }
+            }
+
+            // Поэтапная анимация: Захват тестом -> Раскрутка -> Подъём вверх -> Бросок об землю!
+            updateKatakuriThrow(opp) {
+                this.grabPhaseTimer += slowMo;
+                const t = this.grabPhaseTimer;
+
+                if (t < 32) {
+                    // Фаза 1: Раскрутка врага в вихре белого теста!
+                    const spinAngle = t * 0.55;
+                    opp.x = this.x + this.facing * 26 + Math.cos(spinAngle) * 16;
+                    opp.y = GROUND_Y - 22 + Math.sin(spinAngle) * 10;
+                    if (Math.floor(t) % 6 === 0) {
+                        sfx.mochiDodge();
+                        spawnParticles(opp.x, opp.y - 20, '#f8fafc', 5, 2.2);
+                    }
+                } else if (t < 52) {
+                    // Фаза 2: Подъём схваченного врага высоко вверх в воздух!
+                    const liftProgress = (t - 32) / 20;
+                    opp.x = this.x + this.facing * 32;
+                    opp.y = (GROUND_Y - 22) - liftProgress * 95;
+                    if (Math.floor(t) === 33) {
+                        sfx.lightDash();
+                        spawnPopup(opp.x, opp.y - 45, 'ВВЕРХ!', '#f472b6');
+                    }
+                } else if (t < 64) {
+                    // Фаза 3: Молниеносный бросок об землю!
+                    const slamProgress = (t - 52) / 12;
+                    opp.x = this.x + this.facing * 42;
+                    opp.y = (GROUND_Y - 117) + slamProgress * 117;
+                } else {
+                    // Удар об землю и ударная волна!
+                    opp.x = Math.max(30, Math.min(W - 30, this.x + this.facing * 44));
+                    opp.y = GROUND_Y;
+                    opp.state = 'hurt';
+                    this.grabTarget = null;
+                    this.state = 'idle';
+                    this.attackKind = null;
+
+                    sfx.quake();
+                    shake = 10;
+                    flashAlpha = 0.35;
+                    flashColor = '#f472b6';
+                    spawnParticles(opp.x, GROUND_Y - 6, '#f8fafc', 26, 4.5);
+                    spawnParticles(opp.x, GROUND_Y - 6, '#ec4899', 18, 3.8);
+                    opp.takeDamage(165, this.facing * 5.5, -2.5, 'БРОСОК МОТИ!', true, this);
+                    this.gainEnergy(18);
+                }
+            }
+
+            handleKatakuriBarrage(opp) {
+                const dx = (opp.x - this.x) * this.facing;
+                const dy = Math.abs(opp.y - this.y);
+                if (dx > -15 && dx < 145 && dy < 65) {
+                    const tick = Math.floor(this.timer);
+                    if (tick % 7 === 0 && this.barrageHits < 8) {
+                        this.barrageHits++;
+                        sfx.barrageHit();
+                        shake = 4;
+                        const isFinalHit = (this.barrageHits === 8);
+                        const dmg = this.attackKind === 'fatality' && isFinalHit ? 9999 : (isFinalHit ? 85 : 32);
+                        const kb = isFinalHit ? this.facing * 9 : this.facing * 0.8;
+                        opp.takeDamage(dmg, kb, isFinalHit ? -2.5 : 0, isFinalHit ? 'ФИНАЛ ШКВАЛА!' : '', isFinalHit, this);
+                        spawnParticles(opp.x + (Math.random() - 0.5) * 18, opp.y - 15 - Math.random() * 30, '#ec4899', 8, 2.5);
+                    }
+                }
+            }
+
+            handleKizaruUltRain(opp) {
+                const tick = Math.floor(this.timer);
+                if (tick % 5 === 0 && tick > 10 && this.barrageHits < 9) {
+                    this.barrageHits++;
+                    sfx.lightDash();
+                    const spread = (Math.random() - 0.5) * 55;
+                    const targetX = opp.x + spread;
+                    const dx = targetX - this.x;
+                    const dy = (GROUND_Y - 22) - (this.y - 30);
+                    const len = Math.hypot(dx, dy) || 1;
+                    projectiles.push({
+                        owner: this,
+                        x: this.x + this.facing * 12,
+                        y: this.y - 26,
+                        vx: (dx / len) * 9.5,
+                        vy: (dy / len) * 9.5,
+                        dmg: this.attackKind === 'fatality' ? 9999 : 34,
+                        type: 'kizaru_laser',
+                        life: 55,
+                        isUltLaser: true
+                    });
+                }
+            }
+
+            handleBlackbeardUlt(opp) {
+                const tick = Math.floor(this.timer);
+                // Затягиваем врага в центр чёрной дыры
+                if (opp.state !== 'dead') {
+                    opp.x += (this.x + this.facing * 38 - opp.x) * 0.14;
+                    spawnParticles(this.x + this.facing * 38, this.y - 32, '#6b21a8', 3, 2.4);
+                }
+                if (tick === 14 && !this.hasHit) {
+                    this.hasHit = true;
+                    sfx.quake();
+                    shake = 12;
+                    flashAlpha = 0.5;
+                    flashColor = '#7e22ce';
+                    const dmg = this.attackKind === 'fatality' ? 9999 : 275;
+                    opp.takeDamage(dmg, this.facing * 11, -4.0, 'КАТАКЛИЗМ ТЬМЫ!', true, this);
+                }
+            }
+
+            checkHit(opp) {
+                let range = 36;
+                let dmg = 55;
+                let kbX = this.facing * 3.2;
+                let kbY = 0;
+                let isSpec = false;
+                let lbl = '';
+
+                if (this.attackKind === 'light') {
+                    if (this.charId === 'katakuri') {
+                        // Кулак из воздушного пончика бьёт на среднюю дистанцию!
+                        if (this.timer > 15 || this.timer < 6) return;
+                        range = 42 + this.donutPunchLen;
+                        dmg = 64;
+                        kbX = this.facing * 4.0;
+                    } else {
+                        if (this.timer > 10 || this.timer < 3 || this.isDragon) return;
+                        range = this.charId === 'kaido' ? 48 : (this.charId === 'blackbeard' ? 52 : 38);
+                        dmg = this.charId === 'kaido' || this.charId === 'blackbeard' ? 70 : 55;
+                    }
+                } else if (this.attackKind === 'heavy') {
+                    if (this.timer > 15 || this.timer < 5 || this.isDragon) return;
+                    range = this.charId === 'kaido' || this.charId === 'blackbeard' ? 58 : 46;
+                    dmg = this.charId === 'kaido' || this.charId === 'blackbeard' ? 120 : 105;
+                    kbX = this.facing * 6.5;
+                    kbY = -2.2;
+                    lbl = this.charId === 'blackbeard' ? 'УДАР ЗЕМЛЕТРЯСЕНИЯ!' : (this.charId === 'kaido' ? 'РАГНАРАК!' : 'МОЩНЫЙ УДАР!');
+                } else if (this.attackKind === 'mochi_counter') {
+                    if (this.timer > 16 || this.timer < 5) return;
+                    range = 60;
+                    dmg = 125;
+                    kbX = this.facing * 7.5;
+                    kbY = -2.5;
+                    isSpec = true;
+                    lbl = 'ЯКИ МОТИ!';
+                } else if (this.attackKind === 'kizaru_dash_kick') {
+                    if (this.timer > 15 || this.timer < 5) return;
+                    range = 54;
+                    dmg = 115;
+                    kbX = this.facing * 7.0;
+                    kbY = -2.0;
+                    isSpec = true;
+                    lbl = 'СВЕТОВОЙ ПИНОК!';
+                } else if (this.attackKind === 'katakuri_grab_start') {
+                    // Попытка захватить врага полосой теста
+                    if (this.timer > 16 || this.timer < 5) return;
+                    const dxGrab = (opp.x - this.x) * this.facing;
+                    const dyGrab = Math.abs(opp.y - this.y);
+                    if (dxGrab > -10 && dxGrab <= 82 && dyGrab < 52 && opp.state !== 'dead' && opp.state !== 'stunned') {
+                        this.hasHit = true;
+                        // Если враг Тич в режиме поглощения или Катакури в форме теста
+                        if (opp.isDarkAbsorbing) {
+                            opp.triggerDarkReflect(this, 165, 'ЗАХВАТ ТЕСТОМ');
+                            this.state = 'idle';
+                            this.attackKind = null;
+                            return;
+                        }
+                        if (opp.isMochi) {
+                            sfx.mochiDodge();
+                            spawnPopup(opp.x, opp.y - 58, 'ПРОМАХ! ТЕСТО!', '#f8fafc');
+                            return;
+                        }
+                        // Успешный захват! Переводим в фазу раскрутки и броска
+                        this.attackKind = 'katakuri_grab_throw';
+                        this.timer = 90;
+                        this.grabTarget = opp;
+                        this.grabPhaseTimer = 0;
+                        opp.state = 'grabbed';
+                        opp.blocking = false;
+                        sfx.heavy();
+                        spawnPopup(opp.x, opp.y - 55, 'ПОЙМАН В ТЕСТО!', '#f472b6');
+                    }
+                    return;
+                } else if (this.attackKind === 'special1') {
+                    if (this.charId !== 'luffy') return;
+                    if (this.timer > 20 || this.timer < 8) return;
+                    range = 48 + this.stretchPx;
+                    dmg = 120;
+                    kbX = this.facing * 7.2;
+                    kbY = -2.0;
+                    isSpec = true;
+                    lbl = 'ПИСТОЛЕТ!';
+                } else if (this.attackKind === 'special2') {
+                    if (!['luffy', 'zoro', 'kizaru'].includes(this.charId)) return;
+                    if (this.timer > 20 || this.timer < 6) return;
+                    range = 64;
+                    dmg = 125;
+                    kbX = this.facing * 8.0;
+                    kbY = -2.2;
+                    isSpec = true;
+                    lbl = this.charId === 'luffy' ? 'БАЗУКА!' : (this.charId === 'zoro' ? 'ОНИГИРИ!' : 'СВЕТОВОЙ МЕЧ!');
+                } else if (this.attackKind === 'bolo_breath') {
+                    if (this.timer > 24 || this.timer < 8) return;
+                    range = 240;
+                    dmg = 155;
+                    kbX = this.facing * 9.0;
+                    kbY = -2.5;
+                    isSpec = true;
+                    lbl = 'БОРО БРЕС!';
+                } else if (this.attackKind === 'ult' || this.attackKind === 'fatality') {
+                    if (this.timer > 32 || this.timer < 10) return;
+                    range = this.charId === 'luffy' ? 115 : 95;
+                    dmg = this.attackKind === 'fatality' ? 9999 : 265;
+                    kbX = this.facing * 10.5;
+                    kbY = -3.8;
+                    isSpec = true;
+                    lbl = this.attackKind === 'fatality' ? 'ФАТАЛИТИ!' : 'УЛЬТИМЕЙТ!';
+                }
+
+                const dx = (opp.x - this.x) * this.facing;
+                const dy = Math.abs(opp.y - this.y);
+
+                if (dx > -12 && dx <= range && dy < 55) {
+                    this.hasHit = true;
+                    opp.takeDamage(dmg, kbX, kbY, lbl, isSpec, this);
+                    if (this.attackKind !== 'ult' && this.attackKind !== 'fatality') {
+                        this.gainEnergy(14);
+                    }
+                }
+            }
+
+            draw(ctx) {
+                // Световой луч телепортации Кизару (рисуем в мировых координатах до трансформации)
+                this.lightDashTrail.forEach(tr => {
+                    const minX = Math.min(tr.x1, tr.x2);
+                    const width = Math.abs(tr.x2 - tr.x1);
+                    pxRect(ctx, minX, tr.y - 6, width, 12, 'rgba(250, 204, 21, 0.55)');
+                    pxRect(ctx, minX, tr.y - 2, width, 4, '#fef9c3');
+                });
+
+                ctx.save();
+                ctx.translate(Math.round(this.x), Math.round(this.y));
+
+                // Пиксельная тень
+                const distY = Math.max(0, GROUND_Y - this.y);
+                const shW = Math.max(10, (this.isDragon ? 44 : 22) - distY * 0.2);
+                pxRect(ctx, -shW / 2, distY - 2, shW, 4, 'rgba(0,0,0,0.6)');
+
+                // Кокон белого теста вокруг схваченного врага!
+                if (this.state === 'grabbed') {
+                    ctx.rotate(this.anim * 4);
+                    pxRect(ctx, -16, -24, 32, 32, '#f8fafc');
+                    pxRect(ctx, -12, -20, 24, 24, '#e2e8f0');
+                    pxRect(ctx, -8, -14, 16, 12, '#ef4444');
+                    ctx.restore();
+                    return;
+                }
+
+                ctx.scale(this.facing, 1);
+
+                // Форма Лазурного Дракона Кайдо
+                if (this.isDragon) {
+                    this.drawKaidoDragon(ctx);
+                    ctx.restore();
+                    return;
+                }
+
+                let crouch = 0;
+                if (this.state === 'crouch') crouch = 12;
+                else if (this.state === 'stunned') ctx.rotate(Math.sin(this.anim * 3) * 0.14);
+                else if (this.state === 'dead') {
+                    ctx.rotate(-Math.PI / 2);
+                    ctx.translate(6, -8);
+                } else if (this.state === 'hurt') {
+                    ctx.rotate(-0.16);
+                }
+
+                // Аура 100% ульты
+                if (this.energy >= 100 && this.state !== 'dead') {
+                    const auraCol = Math.floor(this.anim * 4) % 2 === 0 ? 'rgba(250, 204, 21, 0.35)' : 'rgba(239, 68, 68, 0.35)';
+                    pxRect(ctx, -18, -56 + crouch, 36, 56 - crouch, auraCol);
+                }
+
+                // Форма теста Катакури
+                if (this.isMochi) {
+                    this.drawKatakuriMochiForm(ctx);
+                    ctx.restore();
+                    return;
+                }
+
+                if (this.charId === 'luffy') this.drawLuffy(ctx, crouch);
+                else if (this.charId === 'zoro') this.drawZoro(ctx, crouch);
+                else if (this.charId === 'kaido') this.drawKaidoHuman(ctx, crouch);
+                else if (this.charId === 'katakuri') this.drawKatakuri(ctx, crouch);
+                else if (this.charId === 'kizaru') this.drawKizaru(ctx, crouch);
+                else if (this.charId === 'blackbeard') this.drawBlackbeard(ctx, crouch);
+
+                // Активная Чёрная Дыра поглощения перед Чёрной Бородой!
+                if (this.isDarkAbsorbing) {
+                    const pulse = Math.round(Math.sin(this.anim * 6) * 4);
+                    pxRect(ctx, 14 - pulse / 2, -46 - pulse / 2, 22 + pulse, 38 + pulse, '#3b0764');
+                    pxRect(ctx, 18, -40, 14, 26, '#09090b');
+                    pxRect(ctx, 12, -36, 4, 18, '#a855f7');
+                    pxRect(ctx, 34, -36, 4, 18, '#a855f7');
+                }
+
+                // Пиксельный щит блока
+                if (this.blocking && this.state !== 'attack' && this.state !== 'hurt' && this.state !== 'dead') {
+                    pxRect(ctx, 12, -46 + crouch, 4, 42 - crouch, '#38bdf8');
+                    pxRect(ctx, 10, -42 + crouch, 2, 34 - crouch, '#bae6fd');
+                }
+
+                ctx.restore();
+            }
+
+            drawLuffy(ctx, c) {
+                const walk = this.state === 'walk' ? Math.round(Math.sin(this.anim * 2.5) * 5) : 0;
+                const bob = this.state === 'idle' ? Math.round(Math.sin(this.anim * 1.2) * 1) : 0;
+
+                pxRect(ctx, -6 - walk, -18, 5, 16, '#fed7aa');
+                pxRect(ctx, 2 + walk, -18, 5, 16, '#fed7aa');
+                pxRect(ctx, -7 - walk, -3, 7, 3, '#b45309');
+                pxRect(ctx, 1 + walk, -3, 7, 3, '#b45309');
+
+                pxRect(ctx, -8, -26 + c, 16, 10, '#1d4ed8');
+                pxRect(ctx, -8, -18 + c, 7, 2, '#f8fafc');
+                pxRect(ctx, 1, -18 + c, 7, 2, '#f8fafc');
+                pxRect(ctx, -8, -29 + c, 16, 3, '#facc15');
+
+                const top = -46 + c + bob;
+                pxRect(ctx, -7, top, 14, 17, '#fed7aa');
+                pxRect(ctx, -8, top, 5, 17, '#dc2626');
+                pxRect(ctx, 3, top, 5, 17, '#dc2626');
+
+                const hy = top - 11;
+                pxRect(ctx, -6, hy, 12, 11, '#fed7aa');
+                pxRect(ctx, -6, hy, 12, 3, '#09090b');
+                pxRect(ctx, 3, hy + 4, 2, 2, '#000');
+
+                pxRect(ctx, -12, hy - 2, 24, 3, '#eab308');
+                pxRect(ctx, -7, hy - 7, 14, 5, '#facc15');
+                pxRect(ctx, -7, hy - 4, 14, 2, '#dc2626');
+
+                if (this.state === 'attack' && this.attackKind === 'light') {
+                    pxRect(ctx, 6, top + 4, 24, 5, '#fed7aa');
+                    pxRect(ctx, 28, top + 2, 8, 8, '#fed7aa');
+                } else if (this.state === 'attack' && (this.attackKind === 'heavy' || this.attackKind === 'special2')) {
+                    pxRect(ctx, 6, top + 2, 26, 5, '#fed7aa');
+                    pxRect(ctx, 6, top + 9, 26, 5, '#fed7aa');
+                } else if (this.state === 'attack' && this.attackKind === 'special1') {
+                    const len = 18 + Math.round(this.stretchPx);
+                    pxRect(ctx, 6, top + 4, len, 5, '#fed7aa');
+                    pxRect(ctx, 6 + len - 4, top + 1, 11, 11, '#fed7aa');
+                } else if (this.state === 'attack' && (this.attackKind === 'ult' || this.attackKind === 'fatality')) {
+                    const len = 24 + Math.round(this.stretchPx);
+                    pxRect(ctx, 6, top + 2, len, 9, '#18181b');
+                    pxRect(ctx, 6 + len - 6, top - 10, 30, 30, '#18181b');
+                    pxRect(ctx, 6 + len - 4, top - 8, 26, 26, '#dc2626');
+                    pxRect(ctx, 6 + len, top - 4, 18, 18, '#09090b');
+                } else {
+                    pxRect(ctx, 4, top + 4, 9, 5, '#fed7aa');
+                }
+            }
+
+            drawZoro(ctx, c) {
+                const walk = this.state === 'walk' ? Math.round(Math.sin(this.anim * 2.5) * 5) : 0;
+                const bob = this.state === 'idle' ? Math.round(Math.sin(this.anim * 1.2) * 1) : 0;
+
+                pxRect(ctx, -6 - walk, -18, 5, 18, '#18181b');
+                pxRect(ctx, 2 + walk, -18, 5, 18, '#18181b');
+
+                const top = -48 + c + bob;
+                pxRect(ctx, -9, top, 18, 30, '#15803d');
+                pxRect(ctx, -9, -27 + c, 18, 6, '#22c55e');
+                pxRect(ctx, -9, -29 + c, 18, 2, '#dc2626');
+
+                const hy = top - 11;
+                pxRect(ctx, -6, hy, 12, 11, '#fed7aa');
+                pxRect(ctx, -7, hy - 5, 14, 6, '#16a34a');
+                pxRect(ctx, -5, hy - 8, 4, 3, '#16a34a');
+                pxRect(ctx, 1, hy - 8, 4, 3, '#16a34a');
+                pxRect(ctx, 3, hy + 4, 2, 2, '#000');
+
+                if (this.state === 'attack' && (this.attackKind === 'heavy' || this.attackKind === 'special2' || this.attackKind === 'ult' || this.attackKind === 'fatality')) {
+                    pxRect(ctx, 4, hy + 7, 34, 2, '#f8fafc');
+                }
+
+                if (this.state === 'attack') {
+                    pxRect(ctx, 8, top + 4, 34, 3, '#f8fafc');
+                    const slashCol = (this.attackKind === 'ult' || this.attackKind === 'fatality') ? '#a855f7' : '#34d399';
+                    pxRect(ctx, 26, top - 12, 12, 34, slashCol);
+                } else {
+                    pxRect(ctx, -14, -24 + c, 24, 3, '#09090b');
+                    pxRect(ctx, 6, top + 6, 18, 2, '#e2e8f0');
+                }
+            }
+
+            drawKaidoHuman(ctx, c) {
+                const walk = this.state === 'walk' ? Math.round(Math.sin(this.anim * 2.2) * 5) : 0;
+                const bob = this.state === 'idle' ? Math.round(Math.sin(this.anim * 1.1) * 1) : 0;
+
+                pxRect(ctx, -9 - walk, -22, 8, 22, '#18181b');
+                pxRect(ctx, 2 + walk, -22, 8, 22, '#18181b');
+
+                const top = -62 + c + bob;
+                pxRect(ctx, -16, top, 10, 44, '#581c87');
+                pxRect(ctx, -13, top, 26, 40, '#fdba74');
+                pxRect(ctx, 2, top + 16, 8, 2, '#991b1b');
+                pxRect(ctx, 4, top + 14, 2, 6, '#991b1b');
+                pxRect(ctx, -14, -26 + c, 28, 6, '#7e22ce');
+                pxRect(ctx, -14, -28 + c, 28, 3, '#facc15');
+
+                const hy = top - 13;
+                pxRect(ctx, -12, hy - 4, 20, 26, '#09090b');
+                pxRect(ctx, -6, hy, 14, 13, '#fdba74');
+                pxRect(ctx, -10, hy - 8, 4, 8, '#e2e8f0');
+                pxRect(ctx, 6, hy - 8, 4, 8, '#e2e8f0');
+                pxRect(ctx, 4, hy + 9, 14, 2, '#09090b');
+
+                if (this.state === 'attack') {
+                    pxRect(ctx, 10, top + 8, 42, 6, '#18181b');
+                    pxRect(ctx, 26, top + 5, 4, 12, '#e2e8f0');
+                    pxRect(ctx, 38, top + 5, 4, 12, '#e2e8f0');
+                    if (this.attackKind === 'ult' || this.attackKind === 'fatality') {
+                        pxRect(ctx, 16, top - 14, 46, 36, 'rgba(168, 85, 247, 0.45)');
+                    }
+                } else {
+                    pxRect(ctx, -4, top - 18, 6, 36, '#18181b');
+                    pxRect(ctx, -6, top - 14, 10, 3, '#e2e8f0');
+                    pxRect(ctx, -6, top - 6, 10, 3, '#e2e8f0');
+                }
+            }
+
+            drawKaidoDragon(ctx) {
+                const wave1 = Math.round(Math.sin(this.anim * 2.5) * 6);
+                const wave2 = Math.round(Math.cos(this.anim * 2.5) * 6);
+
+                const segments = [
+                    { x: -55, y: -32 + wave1, w: 18, h: 14 },
+                    { x: -40, y: -42 + wave2, w: 22, h: 18 },
+                    { x: -22, y: -48 + wave1, w: 24, h: 20 },
+                    { x: -2,  y: -44 + wave2, w: 24, h: 20 },
+                    { x: 16,  y: -52 + wave1, w: 22, h: 18 }
+                ];
+
+                segments.forEach(s => {
+                    pxRect(ctx, s.x, s.y, s.w, s.h, '#0284c7');
+                    pxRect(ctx, s.x + 2, s.y + 2, s.w - 4, 5, '#38bdf8');
+                    pxRect(ctx, s.x + 2, s.y + s.h - 4, s.w - 4, 4, '#fde047');
+                    pxRect(ctx, s.x - 4, s.y + 6, 8, 5, '#f97316');
+                });
+
+                const headX = 28;
+                const headY = -62 + wave1;
+                pxRect(ctx, headX, headY, 26, 18, '#0369a1');
+                pxRect(ctx, headX + 4, headY + 2, 20, 6, '#38bdf8');
+                pxRect(ctx, headX + 12, headY + 12, 16, 6, '#7f1d1d');
+                pxRect(ctx, headX + 22, headY + 11, 3, 3, '#fff');
+                pxRect(ctx, headX + 14, headY + 4, 4, 4, '#facc15');
+                pxRect(ctx, headX - 6, headY - 10, 6, 12, '#e2e8f0');
+                pxRect(ctx, headX - 10, headY - 4, 12, 18, '#7e22ce');
+                pxRect(ctx, headX + 24, headY + 8, 16, 2, '#facc15');
+
+                if (this.state === 'attack' && this.attackKind === 'bolo_breath') {
+                    pxRect(ctx, headX + 26, headY + 6, 220, 16, '#ef4444');
+                    pxRect(ctx, headX + 26, headY + 9, 220, 10, '#f97316');
+                    pxRect(ctx, headX + 26, headY + 12, 220, 4, '#fef08a');
+                }
+            }
+
+            drawKatakuri(ctx, c) {
+                const walk = this.state === 'walk' ? Math.round(Math.sin(this.anim * 2.4) * 5) : 0;
+                const bob = this.state === 'idle' ? Math.round(Math.sin(this.anim * 1.2) * 1) : 0;
+
+                pxRect(ctx, -7 - walk, -22, 6, 22, '#18181b');
+                pxRect(ctx, 2 + walk, -22, 6, 22, '#18181b');
+
+                pxRect(ctx, -10, -26 + c, 20, 5, '#3f3f46');
+                pxRect(ctx, -3, -26 + c, 6, 5, '#f8fafc');
+
+                const top = -58 + c + bob;
+                pxRect(ctx, -10, top, 20, 32, '#fed7aa');
+                pxRect(ctx, -11, top, 6, 32, '#18181b');
+                pxRect(ctx, 5, top, 6, 32, '#18181b');
+                pxRect(ctx, -13, top - 3, 4, 4, '#e2e8f0');
+                pxRect(ctx, 9, top - 3, 4, 4, '#e2e8f0');
+
+                const hy = top - 12;
+                pxRect(ctx, -6, hy, 12, 12, '#fed7aa');
+                pxRect(ctx, -7, hy - 6, 14, 7, '#be123c');
+                pxRect(ctx, -7, hy + 5, 14, 7, '#312e81');
+                pxRect(ctx, 3, hy + 2, 3, 2, '#000');
+
+                // УЛЬТА КАТАКУРИ: ШКВАЛ МОТИ из воздушных пончиков
+                if (this.state === 'attack' && (this.attackKind === 'ult' || this.attackKind === 'fatality')) {
+                    const phase = this.anim * 8;
+                    for (let i = 0; i < 6; i++) {
+                        const py = top - 10 + i * 10;
+                        const punchOffset = Math.round(Math.abs(Math.sin(phase + i)) * 95);
+                        pxRect(ctx, 14, py - 2, 6, 10, '#f8fafc');
+                        pxRect(ctx, 18, py + 1, punchOffset, 4, '#ec4899');
+                        pxRect(ctx, 18 + punchOffset, py - 2, 12, 10, '#18181b');
+                        pxRect(ctx, 20 + punchOffset, py, 8, 6, '#be185d');
+                    }
+                    return;
+                }
+
+                // ОБЫЧНАЯ АТАКА [F]: В воздухе открывается тёмный пончик-портал моти, откуда вылетает длинный кулак с Хаки!
+                if (this.state === 'attack' && this.attackKind === 'light') {
+                    const pLen = Math.round(this.donutPunchLen);
+                    // Воздушный пончик-портал перед Катакури
+                    pxRect(ctx, 18, top - 6, 8, 22, '#312e81');
+                    pxRect(ctx, 20, top - 4, 4, 18, '#f8fafc');
+                    // Вылетающая длинная рука и чёрно-розовый кулак Хаки вооружения
+                    if (pLen > 2) {
+                        pxRect(ctx, 24, top + 2, pLen, 6, '#f8fafc');
+                        pxRect(ctx, 24 + pLen - 4, top - 2, 14, 14, '#18181b');
+                        pxRect(ctx, 24 + pLen - 2, top, 10, 10, '#be185d');
+                    }
+                    return;
+                }
+
+                // СКИЛЛ 2 [C]: Полоса теста для захвата врага
+                if (this.state === 'attack' && this.attackKind === 'katakuri_grab_start') {
+                    pxRect(ctx, 10, top + 6, 70, 6, '#f8fafc');
+                    pxRect(ctx, 74, top + 2, 12, 14, '#e2e8f0');
+                    return;
+                }
+
+                // Трезубец Могура при сильном ударе / контрударе
+                if (this.state === 'attack') {
+                    pxRect(ctx, 8, top + 8, 44, 3, '#94a3b8');
+                    pxRect(ctx, 50, top + 4, 8, 11, '#f8fafc');
+                    if (this.attackKind === 'heavy' || this.attackKind === 'mochi_counter') {
+                        pxRect(ctx, 24, top + 2, 18, 14, '#f97316');
+                        pxRect(ctx, 28, top + 5, 12, 8, '#f8fafc');
+                    }
+                } else {
+                    pxRect(ctx, 8, top - 16, 3, 52, '#94a3b8');
+                    pxRect(ctx, 6, top - 22, 7, 7, '#f8fafc');
+                }
+            }
+
+            drawKatakuriMochiForm(ctx) {
+                const wobble = Math.round(Math.sin(this.anim * 5) * 4);
+                pxRect(ctx, -14 - wobble, -46, 28 + wobble * 2, 46, 'rgba(248, 250, 252, 0.88)');
+                pxRect(ctx, -10 + wobble, -54, 20 - wobble * 2, 12, 'rgba(226, 232, 240, 0.92)');
+                pxRect(ctx, -16, -24 + wobble, 5, 14, '#f8fafc');
+                pxRect(ctx, 12, -30 - wobble, 5, 16, '#f8fafc');
+                pxRect(ctx, 2, -46, 3, 2, '#ec4899');
+                pxRect(ctx, 8, -46, 3, 2, '#ec4899');
+            }
+
+            drawKizaru(ctx, c) {
+                const walk = this.state === 'walk' ? Math.round(Math.sin(this.anim * 2.5) * 5) : 0;
+                const bob = this.state === 'idle' ? Math.round(Math.sin(this.anim * 1.2) * 1) : 0;
+
+                // Брюки жёлтого полосатого костюма
+                pxRect(ctx, -7 - walk, -22, 6, 22, '#eab308');
+                pxRect(ctx, 2 + walk, -22, 6, 22, '#eab308');
+                pxRect(ctx, -8 - walk, -3, 8, 3, '#f8fafc');
+                pxRect(ctx, 1 + walk, -3, 8, 3, '#f8fafc');
+
+                // Пиджак + белый плащ Дозора за спиной
+                const top = -54 + c + bob;
+                pxRect(ctx, -15, top, 8, 42, '#f8fafc'); // плащ Дозора
+                pxRect(ctx, -15, top - 2, 10, 4, '#facc15'); // эполет
+                pxRect(ctx, -9, top, 18, 32, '#eab308');
+                pxRect(ctx, -4, top, 2, 32, '#a16207'); // полоски костюма
+                pxRect(ctx, 3, top, 2, 32, '#a16207');
+                pxRect(ctx, 1, top + 2, 4, 16, '#1e293b'); // тёмный галстук
+
+                // Голова и оранжевые очки
+                const hy = top - 12;
+                pxRect(ctx, -6, hy, 12, 12, '#fed7aa');
+                pxRect(ctx, -6, hy - 3, 12, 4, '#18181b');
+                pxRect(ctx, 2, hy + 3, 6, 3, '#f59e0b'); // очки Кизару
+
+                // Атаки Кизару
+                if (this.state === 'attack') {
+                    if (this.attackKind === 'light' || this.attackKind === 'kizaru_dash_kick' || this.attackKind === 'heavy') {
+                        // Световой пинок со скоростью света!
+                        pxRect(ctx, 6, -24, 34, 6, '#facc15');
+                        pxRect(ctx, 34, -28, 14, 14, '#fef08a');
+                    } else if (this.attackKind === 'special2') {
+                        // Световой меч Ама но Муракумо
+                        pxRect(ctx, 10, top + 6, 46, 4, '#facc15');
+                        pxRect(ctx, 12, top + 7, 42, 2, '#ffffff');
+                    } else if (this.attackKind === 'ult' || this.attackKind === 'fatality') {
+                        // Световое сияние вокруг рук в воздухе
+                        pxRect(ctx, 6, top - 4, 24, 24, '#fef08a');
+                        pxRect(ctx, 10, top, 16, 16, '#facc15');
+                    }
+                }
+            }
+
+            drawBlackbeard(ctx, c) {
+                const walk = this.state === 'walk' ? Math.round(Math.sin(this.anim * 2.1) * 5) : 0;
+                const bob = this.state === 'idle' ? Math.round(Math.sin(this.anim * 1.1) * 1) : 0;
+
+                // Ноги
+                pxRect(ctx, -9 - walk, -20, 8, 20, '#18181b');
+                pxRect(ctx, 2 + walk, -20, 8, 20, '#18181b');
+
+                // Широкий торс, кафтан и красный пояс
+                const top = -56 + c + bob;
+                pxRect(ctx, -14, top, 28, 36, '#18181b');
+                pxRect(ctx, -8, top, 16, 26, '#d97706'); // грудь
+                pxRect(ctx, -14, -25 + c, 28, 6, '#dc2626'); // красный пояс
+                pxRect(ctx, -12, -23 + c, 24, 2, '#facc15');
+
+                // Голова, густая чёрная борода и треуголка
+                const hy = top - 12;
+                pxRect(ctx, -9, hy - 2, 18, 22, '#09090b'); // борода и кудри
+                pxRect(ctx, -6, hy, 13, 11, '#d97706');
+                // Треуголка капитана
+                pxRect(ctx, -13, hy - 4, 26, 3, '#09090b');
+                pxRect(ctx, -8, hy - 9, 16, 5, '#18181b');
+                pxRect(ctx, -2, hy - 8, 4, 3, '#f8fafc');
+
+                // Атаки: Тьма Ями-Ями (левая рука) и Землетрясение Гура-Гура (правая рука)!
+                if (this.state === 'attack') {
+                    if (this.attackKind === 'light' || this.attackKind === 'heavy' || this.attackKind === 'special2') {
+                        // Белая сфера землетрясения Гура-Гура + трещины воздуха!
+                        pxRect(ctx, 12, top + 6, 22, 6, '#d97706');
+                        pxRect(ctx, 28, top - 2, 20, 20, 'rgba(224, 242, 254, 0.85)');
+                        pxRect(ctx, 32, top + 2, 12, 12, '#ffffff');
+                    } else if (this.attackKind === 'ult' || this.attackKind === 'fatality') {
+                        // Чёрная дыра + землетрясение
+                        pxRect(ctx, 18, top - 14, 48, 48, 'rgba(88, 28, 135, 0.75)');
+                        pxRect(ctx, 28, top - 4, 28, 28, '#09090b');
+                    }
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. ПИКСЕЛЬНЫЕ АРЕНЫ (ОНИГАСИМА, ЗАЗЕРКАЛЬЕ, ТАУЗЕНД САННИ)
+         * ============================================================================
+         */
+        function drawPixelArena(ctx) {
+            if (cfg.arena === 'onigashima') {
+                pxRect(ctx, 0, 0, W, GROUND_Y, '#140514');
+                pxRect(ctx, 0, 60, W, GROUND_Y - 60, '#290916');
+
+                pxRect(ctx, W / 2 - 36, 28, 72, 72, '#991b1b');
+                pxRect(ctx, W / 2 - 30, 34, 60, 60, '#dc2626');
+                pxRect(ctx, W / 2 - 22, 42, 44, 44, '#f87171');
+
+                pxRect(ctx, 30, 90, 22, 142, '#090308');
+                pxRect(ctx, 44, 65, 16, 35, '#090308');
+                pxRect(ctx, W - 52, 90, 22, 142, '#090308');
+                pxRect(ctx, W - 60, 65, 16, 35, '#090308');
+
+                pxRect(ctx, 0, GROUND_Y, W, H - GROUND_Y, '#1c1917');
+                pxRect(ctx, 0, GROUND_Y, W, 4, '#7f1d1d');
+                for (let x = 0; x < W; x += 24) {
+                    pxRect(ctx, x, GROUND_Y + 8, 20, 2, '#292524');
+                }
+            } else if (cfg.arena === 'mirror') {
+                pxRect(ctx, 0, 0, W, GROUND_Y, '#170826');
+                const mirrors = [65, 175, 305, 415];
+                mirrors.forEach((mx, idx) => {
+                    const my = 65 + (idx % 2) * 28;
+                    pxRect(ctx, mx - 18, my, 36, 56, '#f59e0b');
+                    pxRect(ctx, mx - 14, my + 4, 28, 48, '#3b0764');
+                    pxRect(ctx, mx - 10, my + 8, 8, 24, '#7e22ce');
+                });
+                pxRect(ctx, 0, GROUND_Y, W, H - GROUND_Y, '#2e1065');
+                for (let x = 0; x < W; x += 20) {
+                    if ((x / 20) % 2 === 0) pxRect(ctx, x, GROUND_Y, 20, H - GROUND_Y, '#1e1b4b');
+                }
+                pxRect(ctx, 0, GROUND_Y, W, 3, '#c084fc');
+            } else {
+                pxRect(ctx, 0, 0, W, GROUND_Y, '#0284c7');
+                pxRect(ctx, 0, 120, W, GROUND_Y - 120, '#38bdf8');
+                pxRect(ctx, 60, 45, 54, 14, '#f8fafc');
+                pxRect(ctx, 72, 37, 30, 8, '#f8fafc');
+                pxRect(ctx, 340, 55, 62, 14, '#f8fafc');
+                pxRect(ctx, 0, GROUND_Y - 28, W, 28, '#0369a1');
+                pxRect(ctx, W / 2 - 4, 30, 8, GROUND_Y - 30, '#78350f');
+                pxRect(ctx, W / 2 - 48, 45, 96, 65, '#fefce8');
+                pxRect(ctx, 0, GROUND_Y - 12, W, 12, '#92400e');
+                pxRect(ctx, 0, GROUND_Y - 14, W, 3, '#facc15');
+                pxRect(ctx, 0, GROUND_Y, W, H - GROUND_Y, '#16a34a');
+                pxRect(ctx, 0, GROUND_Y + 8, W, H - GROUND_Y, '#15803d');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 7. УПРАВЛЕНИЕ, УМНЫЙ ИИ ДЛЯ 6 БОЙЦОВ, РАУНДЫ И ЦИКЛ
+         * ============================================================================
+         */
+        let p1 = null;
+        let p2 = null;
+        let aiTimer = 0;
+        let aiPlan = { move: 0, jump: false, block: false, atk: null };
+
+        function handleInput() {
+            if (state !== 'fight' && state !== 'finish_him') return;
+
+            // Игрок 1
+            if (p1.state !== 'hurt' && p1.state !== 'dead' && p1.state !== 'stunned' && p1.state !== 'grabbed') {
+                p1.blocking = !!(keys['KeyS'] || keys['KeyQ']);
+                if (p1.state !== 'attack') {
+                    if (keys['KeyS'] && !p1.isDragon) p1.state = 'crouch';
+                    else if (keys['KeyA']) { p1.vx = -p1.meta.speed; if (p1.y >= GROUND_Y) p1.state = 'walk'; }
+                    else if (keys['KeyD']) { p1.vx = p1.meta.speed; if (p1.y >= GROUND_Y) p1.state = 'walk'; }
+                    else if (p1.y >= GROUND_Y) p1.state = 'idle';
+
+                    if (keys['KeyW'] && p1.y >= GROUND_Y && !p1.isDragon) {
+                        p1.vy = p1.meta.jump;
+                        p1.state = 'jump';
+                    }
+                    if (keys['KeyF']) p1.startAttack('light');
+                    else if (keys['KeyG']) p1.startAttack('heavy');
+                    else if (keys['KeyR']) p1.startAttack('special1');
+                    else if (keys['KeyC']) p1.startAttack('special2');
+                    else if (keys['KeyT']) p1.startAttack('ult');
+                }
+            }
+
+            // Игрок 2 или ИИ
+            if (p2.state !== 'hurt' && p2.state !== 'dead' && p2.state !== 'stunned' && p2.state !== 'grabbed') {
+                if (cfg.mode === '2p') {
+                    p2.blocking = !!(keys['ArrowDown'] || keys['KeyO']);
+                    if (p2.state !== 'attack') {
+                        if (keys['ArrowDown'] && !p2.isDragon) p2.state = 'crouch';
+                        else if (keys['ArrowLeft']) { p2.vx = -p2.meta.speed; if (p2.y >= GROUND_Y) p2.state = 'walk'; }
+                        else if (keys['ArrowRight']) { p2.vx = p2.meta.speed; if (p2.y >= GROUND_Y) p2.state = 'walk'; }
+                        else if (p2.y >= GROUND_Y) p2.state = 'idle';
+
+                        if (keys['ArrowUp'] && p2.y >= GROUND_Y && !p2.isDragon) {
+                            p2.vy = p2.meta.jump;
+                            p2.state = 'jump';
+                        }
+                        if (keys['KeyJ']) p2.startAttack('light');
+                        else if (keys['KeyK']) p2.startAttack('heavy');
+                        else if (keys['KeyL']) p2.startAttack('special1');
+                        else if (keys['KeyM']) p2.startAttack('special2');
+                        else if (keys['KeyP']) p2.startAttack('ult');
+                    }
+                } else {
+                    runAI();
+                }
+            }
+        }
+
+        function runAI() {
+            aiTimer--;
+            const dist = Math.abs(p1.x - p2.x);
+            const dir = p1.x > p2.x ? 1 : -1;
+            const delay = cfg.diff === 'easy' ? 24 : (cfg.diff === 'medium' ? 13 : 6);
+            const aggro = cfg.diff === 'easy' ? 0.35 : (cfg.diff === 'medium' ? 0.68 : 0.94);
+
+            if (aiTimer <= 0) {
+                aiTimer = delay;
+                aiPlan = { move: 0, jump: false, block: false, atk: null };
+
+                if (state === 'finish_him' && p1.state === 'stunned') {
+                    if (dist > 65) aiPlan.move = dir;
+                    else aiPlan.atk = 'ult';
+                } else {
+                    // Уникальная тактика ИИ для каждого бойца!
+                    if (p2.charId === 'blackbeard' && (p1.state === 'attack' || projectiles.some(pr => pr.owner === p1)) && p2.darkAbsorbCD <= 0 && Math.random() < aggro) {
+                        aiPlan.atk = 'special1'; // Тич ловит скилл в Чёрную Дыру!
+                    } else if (p2.charId === 'kaido' && !p2.isDragon && p2.hp < p2.maxHp * 0.75 && Math.random() < 0.35 * aggro) {
+                        aiPlan.atk = 'special1'; // Кайдо превращается в Дракона
+                    } else if (p2.charId === 'katakuri' && p1.state === 'attack' && dist < 85 && p2.mochiCooldown <= 0 && Math.random() < aggro) {
+                        aiPlan.atk = 'special1'; // Катакури уклоняется в тесто
+                    } else if (p2.charId === 'katakuri' && dist < 78 && Math.random() < 0.38 * aggro) {
+                        aiPlan.atk = 'special2'; // Катакури захватывает тестом и кидает об землю
+                    } else if (p2.charId === 'kizaru' && dist > 90 && Math.random() < 0.45 * aggro) {
+                        aiPlan.atk = 'special1'; // Кизару телепортируется со скоростью света за спину
+                    } else if (p1.state === 'attack' && dist < 75 && Math.random() < aggro) {
+                        aiPlan.block = true;
+                    } else if (p2.energy >= 100 && dist < 130 && Math.random() < aggro) {
+                        aiPlan.atk = 'ult';
+                    } else if (dist > 110) {
+                        if (Math.random() < 0.42 * aggro) aiPlan.atk = Math.random() < 0.5 ? 'special1' : 'special2';
+                        else aiPlan.move = dir;
+                    } else if (dist > 52) {
+                        if (p2.charId === 'katakuri' && Math.random() < 0.55) aiPlan.atk = 'light'; // Кулак из пончика на средней дистанции
+                        else aiPlan.move = dir;
+                        if (Math.random() < 0.14) aiPlan.jump = true;
+                    } else {
+                        const r = Math.random();
+                        if (r < 0.44 * aggro) aiPlan.atk = 'light';
+                        else if (r < 0.68 * aggro) aiPlan.atk = 'heavy';
+                        else if (r < 0.85 * aggro) aiPlan.atk = 'special2';
+                        else aiPlan.block = true;
+                    }
+                }
+            }
+
+            p2.blocking = aiPlan.block;
+            if (p2.state !== 'attack') {
+                if (aiPlan.block && !p2.isDragon) p2.state = 'crouch';
+                else if (aiPlan.move !== 0) {
+                    p2.vx = aiPlan.move * p2.meta.speed;
+                    if (p2.y >= GROUND_Y) p2.state = 'walk';
+                } else if (p2.y >= GROUND_Y) p2.state = 'idle';
+
+                if (aiPlan.jump && p2.y >= GROUND_Y && !p2.isDragon) {
+                    p2.vy = p2.meta.jump;
+                    p2.state = 'jump';
+                    aiPlan.jump = false;
+                }
+                if (aiPlan.atk) {
+                    p2.startAttack(aiPlan.atk);
+                    aiPlan.atk = null;
+                }
+            }
+        }
+
+        function showBanner(main, sub = '', isFinish = false, ms = 1400) {
+            const box = document.getElementById('banner-box');
+            const mEl = document.getElementById('banner-main');
+            const sEl = document.getElementById('banner-sub');
+
+            mEl.innerText = main;
+            mEl.classList.toggle('finish-pulse', isFinish);
+
+            if (sub) {
+                sEl.innerText = sub;
+                sEl.classList.remove('hidden');
+            } else {
+                sEl.classList.add('hidden');
+            }
+            box.classList.remove('hidden');
+            if (ms > 0) {
+                setTimeout(() => { if (state !== 'finish_him') box.classList.add('hidden'); }, ms);
+            }
+        }
+
+        function startMatch() {
+            sfx.gong();
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('btn-pause').classList.remove('hidden');
+            document.getElementById('gameover-modal').classList.add('hidden');
+
+            p1 = new PixelFighter(1, cfg.p1, 110, 1);
+            p2 = new PixelFighter(2, cfg.p2, W - 110, -1);
+
+            document.getElementById('hud-p1-name').innerText = p1.meta.short;
+            document.getElementById('hud-p2-name').innerText = cfg.mode === 'ai' ? `${p2.meta.short} (ИИ)` : p2.meta.short;
+
+            roundNum = 1;
+            updateDots();
+            beginRound();
+        }
+
+        function beginRound() {
+            state = 'intro';
+            slowMo = 1;
+            particles = [];
+            projectiles = [];
+            popups = [];
+
+            p1.resetRound(110, 1);
+            p2.resetRound(W - 110, -1);
+
+            timer = 99;
+            document.getElementById('hud-timer').innerText = timer;
+            const rLabel = roundNum === 3 ? 'ФИНАЛЬНЫЙ РАУНД' : `РАУНД ${roundNum}`;
+            document.getElementById('hud-round').innerText = rLabel;
+
+            showBanner(rLabel, 'ПРИГОТОВЬТЕСЬ!', false, 1200);
+            setTimeout(() => {
+                if (state === 'intro') {
+                    sfx.gong();
+                    state = 'fight';
+                    showBanner('В БОЙ!', '', false, 800);
+                }
+            }, 1250);
+
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                if (!paused && state === 'fight') {
+                    timer--;
+                    document.getElementById('hud-timer').innerText = timer;
+                    if (timer <= 0) {
+                        const loser = p1.hp < p2.hp ? p1 : p2;
+                        loser.hp = 0;
+                        handleKO(loser);
+                    }
+                }
+            }, 1000);
+        }
+
+        function handleKO(loser) {
+            const winner = loser.pNum === 1 ? p2 : p1;
+            if (winner.wins + 1 >= 2 && state === 'fight') {
+                state = 'finish_him';
+                loser.state = 'stunned';
+                loser.hp = 1;
+                slowMo = 0.65;
+                finishTimer = 250;
+                sfx.dragonRoar();
+                const btnHint = winner.pNum === 1 ? '[T]' : (cfg.mode === '2p' ? '[P]' : 'УЛЬТУ');
+                showBanner('ДОБЕЙ ЕГО!', `${winner.meta.short}, нажми ${btnHint}!`, true, 0);
+            } else {
+                endRound(winner, loser);
+            }
+        }
+
+        function endRound(winner, loser) {
+            if (state === 'round_over' || state === 'match_over') return;
+            state = 'round_over';
+            slowMo = 1;
+            loser.state = 'dead';
+            winner.state = 'victory';
+            winner.wins++;
+            updateDots();
+            document.getElementById('banner-box').classList.add('hidden');
+            sfx.gong();
+
+            if (winner.wins >= 2) {
+                showBanner(`ПОБЕДА: ${winner.meta.short}!`, 'ЧИСТАЯ ПОБЕДА', false, 2000);
+                setTimeout(() => {
+                    state = 'match_over';
+                    document.getElementById('winner-title').innerText = `ПОБЕДИЛ ${winner.meta.short}!`;
+                    document.getElementById('winner-quote').innerText = winner.meta.quote;
+                    document.getElementById('gameover-modal').classList.remove('hidden');
+                }, 2000);
+            } else {
+                showBanner(`${winner.meta.short} БЕРЁТ РАУНД!`, '', false, 1700);
+                setTimeout(() => {
+                    roundNum++;
+                    beginRound();
+                }, 1850);
+            }
+        }
+
+        function updateDots() {
+            document.getElementById('p1-dot-1').style.backgroundColor = p1.wins >= 1 ? '#facc15' : '#000';
+            document.getElementById('p1-dot-2').style.backgroundColor = p1.wins >= 2 ? '#facc15' : '#000';
+            document.getElementById('p2-dot-1').style.backgroundColor = p2.wins >= 1 ? '#facc15' : '#000';
+            document.getElementById('p2-dot-2').style.backgroundColor = p2.wins >= 2 ? '#facc15' : '#000';
+        }
+
+        function updateHUD() {
+            if (!p1 || !p2) return;
+            const p1Pct = Math.max(0, (p1.hp / p1.maxHp) * 100);
+            const p2Pct = Math.max(0, (p2.hp / p2.maxHp) * 100);
+
+            document.getElementById('hud-p1-hp').style.width = `calc(${p1Pct}% - 4px)`;
+            document.getElementById('hud-p1-hp-lag').style.width = `${p1Pct}%`;
+            document.getElementById('hud-p2-hp').style.width = `calc(${p2Pct}% - 4px)`;
+            document.getElementById('hud-p2-hp-lag').style.width = `${p2Pct}%`;
+
+            document.getElementById('hud-p1-ult').style.width = `${p1.energy}%`;
+            document.getElementById('hud-p2-ult').style.width = `${p2.energy}%`;
+            document.getElementById('hud-p1-ult-ready').classList.toggle('hidden', p1.energy < 100);
+            document.getElementById('hud-p2-ult-ready').classList.toggle('hidden', p2.energy < 100);
+
+            const st1 = document.getElementById('hud-p1-status');
+            if (p1.isDragon) { st1.innerText = '🐉 ДРАКОН'; st1.classList.remove('hidden'); }
+            else if (p1.isMochi) { st1.innerText = '🍩 ТЕСТО'; st1.classList.remove('hidden'); }
+            else if (p1.isDarkAbsorbing) { st1.innerText = '🌑 ЧЁРНАЯ ДЫРА'; st1.classList.remove('hidden'); }
+            else st1.classList.add('hidden');
+
+            const st2 = document.getElementById('hud-p2-status');
+            if (p2.isDragon) { st2.innerText = '🐉 ДРАКОН'; st2.classList.remove('hidden'); }
+            else if (p2.isMochi) { st2.innerText = '🍩 ТЕСТО'; st2.classList.remove('hidden'); }
+            else if (p2.isDarkAbsorbing) { st2.innerText = '🌑 ЧЁРНАЯ ДЫРА'; st2.classList.remove('hidden'); }
+            else st2.classList.add('hidden');
+        }
+
+        function togglePause() {
+            if (state === 'menu' || state === 'match_over') return;
+            paused = !paused;
+            document.getElementById('pause-modal').classList.toggle('hidden', !paused);
+        }
+
+        function rematch() {
+            document.getElementById('gameover-modal').classList.add('hidden');
+            startMatch();
+        }
+
+        function toMenu() {
+            paused = false;
+            state = 'menu';
+            clearInterval(timerId);
+            document.getElementById('pause-modal').classList.add('hidden');
+            document.getElementById('gameover-modal').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('btn-pause').classList.add('hidden');
+            document.getElementById('banner-box').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * 8. ГЛАВНЫЙ ЦИКЛ РЕНДЕРА (60 FPS, PIXEL-ART)
+         * ============================================================================
+         */
+        function loop() {
+            requestAnimationFrame(loop);
+            if (state === 'menu' || paused) return;
+
+            ctx.imageSmoothingEnabled = false;
+
+            if (state === 'finish_him') {
+                finishTimer--;
+                const stunned = p1.state === 'stunned' ? p1 : (p2.state === 'stunned' ? p2 : null);
+                const win = stunned === p1 ? p2 : p1;
+                if (!stunned) endRound(win, p1 === win ? p2 : p1);
+                else if (finishTimer <= 0) { stunned.hp = 0; endRound(win, stunned); }
+            }
+
+            handleInput();
+            p1.update(p2);
+            p2.update(p1);
+
+            // Обновление снарядов и проверка поглощения Чёрной Дырой Тича!
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const pr = projectiles[i];
+                pr.x += pr.vx * slowMo;
+                if (pr.vy) pr.y += pr.vy * slowMo;
+                pr.life -= slowMo;
+                const opp = pr.owner.pNum === 1 ? p2 : p1;
+
+                // Если Чёрная Борода открыл Чёрную Дыру перед собой — он ловит снаряд/луч врага и отражает его обратно!
+                if (opp.isDarkAbsorbing && !pr.unreflectable && Math.abs(pr.x - (opp.x + opp.facing * 22)) < 28 && Math.abs(pr.y - (opp.y - 28)) < 36) {
+                    opp.triggerDarkReflect(pr.owner, pr.dmg, 'СНАРЯД');
+                    projectiles.splice(i, 1);
+                    continue;
+                }
+
+                if (Math.abs(pr.x - opp.x) < 22 && Math.abs(pr.y - (opp.y - 26)) < 32) {
+                    opp.takeDamage(pr.dmg, Math.sign(pr.vx) * 5, -1.5, pr.type === 'dark_reflect' ? 'ОТРАЖЕНИЕ ТЬМЫ!' : '', !pr.isUltLaser, pr.owner);
+                    pr.owner.gainEnergy(pr.isUltLaser ? 0 : 12);
+                    projectiles.splice(i, 1);
+                    continue;
+                }
+                if (pr.life <= 0 || pr.x < -30 || pr.x > W + 30 || pr.y > GROUND_Y + 10) {
+                    projectiles.splice(i, 1);
+                }
+            }
+
+            // Частицы и текст
+            particles.forEach(pt => {
+                pt.x += pt.vx * slowMo;
+                pt.y += pt.vy * slowMo;
+                pt.vy += 0.08 * slowMo;
+                pt.life -= slowMo;
+            });
+            particles = particles.filter(pt => pt.life > 0);
+
+            popups.forEach(pp => { pp.y -= 0.5 * slowMo; pp.life -= slowMo; });
+            popups = popups.filter(pp => pp.life > 0);
+
+            updateHUD();
+
+            // Отрисовка
+            ctx.save();
+            if (shake > 0) {
+                ctx.translate(Math.round((Math.random() - 0.5) * shake), Math.round((Math.random() - 0.5) * shake));
+                shake *= 0.82;
+                if (shake < 0.3) shake = 0;
+            }
+
+            drawPixelArena(ctx);
+
+            if (p1.state === 'attack') { p2.draw(ctx); p1.draw(ctx); }
+            else { p1.draw(ctx); p2.draw(ctx); }
+
+            // Отрисовка пиксельных снарядов
+            projectiles.forEach(pr => {
+                if (pr.type === 'zoro_slash') {
+                    pxRect(ctx, pr.x - 4, pr.y - 22, 8, 44, '#10b981');
+                    pxRect(ctx, pr.x - 2, pr.y - 18, 5, 36, '#a7f3d0');
+                } else if (pr.type === 'fireball') {
+                    pxRect(ctx, pr.x - 8, pr.y - 8, 16, 16, '#ef4444');
+                    pxRect(ctx, pr.x - 5, pr.y - 5, 10, 10, '#facc15');
+                } else if (pr.type === 'kizaru_laser') {
+                    pxRect(ctx, pr.x - 5, pr.y - 5, 10, 10, '#facc15');
+                    pxRect(ctx, pr.x - 3, pr.y - 3, 6, 6, '#ffffff');
+                } else if (pr.type === 'quake_wave') {
+                    pxRect(ctx, pr.x - 6, pr.y - 24, 12, 48, '#bae6fd');
+                    pxRect(ctx, pr.x - 3, pr.y - 20, 6, 40, '#ffffff');
+                } else if (pr.type === 'dark_reflect') {
+                    pxRect(ctx, pr.x - 14, pr.y - 14, 28, 28, '#7e22ce');
+                    pxRect(ctx, pr.x - 9, pr.y - 9, 18, 18, '#09090b');
+                    pxRect(ctx, pr.x - 4, pr.y - 4, 8, 8, '#f43f5e');
+                } else {
+                    pxRect(ctx, pr.x - 10, pr.y - 14, 20, 28, '#38bdf8');
+                    pxRect(ctx, pr.x - 6, pr.y - 10, 12, 20, '#e0f2fe');
+                }
+            });
+
+            // Пиксельные частицы
+            particles.forEach(pt => {
+                pxRect(ctx, pt.x, pt.y, pt.size, pt.size, pt.color);
+            });
+
+            // Всплывающий пиксельный текст
+            popups.forEach(pp => {
+                ctx.font = "bold 9px 'Press Start 2P', monospace";
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#000';
+                ctx.fillText(pp.text, Math.round(pp.x) + 1, Math.round(pp.y) + 1);
+                ctx.fillStyle = pp.color;
+                ctx.fillText(pp.text, Math.round(pp.x), Math.round(pp.y));
+            });
+
+            if (flashAlpha > 0) {
+                ctx.fillStyle = flashColor;
+                ctx.globalAlpha = flashAlpha;
+                ctx.fillRect(0, 0, W, H);
+                flashAlpha -= 0.05;
+            }
+
+            ctx.restore();
+        }
+
+        window.onload = function () {
+            renderPreviews();
+            loop();
+        };
+    </script>
+</body>
+</html>
